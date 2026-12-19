@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <defs>
+  <linearGradient id="silk" x2="0" y2="1">
+   <stop stop-color="#ffe1eb"/><stop offset=".48" stop-color="#ffc1d7"/><stop offset="1" stop-color="#f187aa"/>
+  </linearGradient>
+  <g id="petal">
+   <path fill="url(#silk)" d="M32 34C24 29 13 9 27 2Q28 1 29 3L32 7L35 3Q36 1 37 2C51 9 40 29 32 34Z"/>
+   <path fill="#fff0f5" opacity=".54" d="M23 14Q22 7 27 5Q24 9 23 14Z"/>
+  </g>
+  <radialGradient id="heart"><stop stop-color="#ffe1ed"/><stop offset=".68" stop-color="#ffc5da"/><stop offset="1" stop-color="#ffc5da" stop-opacity="0"/></radialGradient>
+ </defs>
+ <use href="#petal"/><use href="#petal" transform="rotate(72 32 32)"/><use href="#petal" transform="rotate(144 32 32)"/><use href="#petal" transform="rotate(216 32 32)"/><use href="#petal" transform="rotate(288 32 32)"/>
+ <circle cx="32" cy="32" r="17" fill="url(#heart)"/>
+</svg>

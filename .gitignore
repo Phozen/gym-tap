@@ -1,0 +1,8 @@
+.vercel/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+node_modules/
+GymTap-backup-*.json
+GymTap-*.txt

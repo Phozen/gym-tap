@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 40" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="wood"><stop stop-color="#674050"/><stop offset=".53" stop-color="#926070"/><stop offset="1" stop-color="#a66e7e"/></linearGradient>
+ <linearGradient id="silk" x2="0" y2="1"><stop stop-color="#f5c2d1"/><stop offset="1" stop-color="#b6607c"/></linearGradient>
+ <g id="flower">
+  <path id="lobe" d="M0 1C-3-1-6-8-1.6-9.3L0-7.3L1.6-9.3C6-8 3-1 0 1" fill="url(#silk)"/>
+  <use href="#lobe" transform="rotate(72)"/><use href="#lobe" transform="rotate(144)"/><use href="#lobe" transform="rotate(216)"/><use href="#lobe" transform="rotate(288)"/>
+  <circle r="2" fill="#823e57"/><path stroke="#ffdcbe" stroke-linecap="round" stroke-width="1.3" d="M0-2v.2M-2 1v.2M2 1v.2"/>
+ </g>
+ <path id="bud" d="M0 0C-8-6-3-11 1-9Q5-7 0 0" fill="#c28399"/>
+</defs>
+<g opacity=".74">
+ <path fill="url(#wood)" d="M-4 24Q23 17 45 18L83 21Q103 22 125 18L162 15Q205 20 229 20L270 17Q288 15 312 18L348 20Q365 19 394 13L394 14Q368 21 349 22L313 20Q288 17 271 19L229 22Q203 22 162 18L126 21Q105 25 83 24L44 22Q21 21-4 29Z"/>
+ <g fill="none" stroke="#946375" stroke-linecap="round" stroke-width="1.4">
+  <path d="M36 20Q49 19 61 11L78 8M59 12L65 5M123 20L140 28L157 30M139 28L145 34M263 19Q281 19 292 11L306 7M291 12L311 14M347 21L367 28L387 27"/>
+ </g>
+ <use href="#flower" transform="translate(76 8) rotate(12) scale(.63)"/>
+ <use href="#flower" transform="translate(151 30) rotate(-18) scale(.5)"/>
+ <use href="#flower" transform="translate(300 8) rotate(25) scale(.68)"/>
+ <use href="#flower" transform="translate(311 14) scale(.46)"/>
+ <use href="#flower" transform="translate(377 28) rotate(7) scale(.58)"/>
+ <use href="#bud" transform="translate(64 6) rotate(29) scale(.46)"/>
+ <use href="#bud" transform="translate(144 33) rotate(137) scale(.48)"/>
+ <use href="#bud" transform="translate(386 27) rotate(55) scale(.48)"/>
+</g></svg>

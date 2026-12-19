@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100d13"><meta name="color-scheme" content="dark"><title>Gym Tap</title>
+<meta name="description" content="Log your workout and track your progress, even offline."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><link rel="icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gym Tap">
+
+<link rel="stylesheet" href="style.css"></head><body><div id="sky" aria-hidden="true"></div><header><div class="shell bar"><div class="brand"><svg viewBox="0 0 40 32" fill="currentColor"><g transform="translate(5 0) skewX(-17)"><rect x="0" y="9" width="5" height="14" rx="2"/><rect x="7" y="3" width="6" height="26" rx="2"/><rect x="14" y="13" width="9" height="6"/><rect x="24" y="3" width="6" height="26" rx="2"/><rect x="32" y="9" width="5" height="14" rx="2"/></g></svg>GYM TAP</div><nav id="tabs" aria-label="Main">
+<button id="bud" aria-expanded="false" aria-controls="pages"></button>
+<div id="shade" aria-hidden="true"></div>
+<svg class="twig" aria-hidden="true" viewBox="0 0 240 240">
+<defs>
+<g id="bloom" fill="#ffc6d9">
+<path id="leaf" d="M0 0Q-10-9-3-13L0-10L3-13Q10-9 0 0"/>
+<use href="#leaf" transform="rotate(72)"/><use href="#leaf" transform="rotate(144)"/><use href="#leaf" transform="rotate(216)"/><use href="#leaf" transform="rotate(288)"/>
+<circle r="2.5" fill="#db7b98"/>
+</g></defs>
+<g stroke-linecap="round" fill="none" stroke="#bf8295">
+<path stroke-width="6" d="M242 239Q182 193 166 154Q148 109 94 84"/>
+<path stroke-width="4" d="M178 176Q149 148 110 158T36 164M152 129Q146 95 169 65L176 32"/>
+<path stroke-width="2" d="M126 103L99 123L72 117M101 160L82 190L52 205M154 97L193 90L212 68M168 68L143 49L138 26M191 192L153 199L134 191M104 157L78 143"/>
+</g>
+<use href="#bloom" transform="translate(99 122) rotate(12)"/>
+<use href="#bloom" transform="translate(72 117) scale(.6)"/>
+<use href="#bloom" transform="translate(191 90) rotate(16)"/>
+<use href="#bloom" transform="translate(212 68) scale(.65)"/>
+<use href="#bloom" transform="translate(143 49) scale(.8)"/>
+<use href="#bloom" transform="translate(82 190)"/>
+<use href="#bloom" transform="translate(52 205) scale(.55)"/>
+<use href="#bloom" transform="translate(153 199) scale(.67)"/>
+<use href="#bloom" transform="translate(78 143) scale(.6)"/>
+</svg>
+<div id="pages"></div></nav>
+<div id="date"></div></div></header>
+<main class="shell" id="app"></main><footer class="shell"><div class="under"><div class="device"><small id="storage"></small><small id="offline" role="status"></small></div><div class="actions"><button id="install" class="text" hidden>Install app</button><button class="text" id="backup">Backup &amp; restore</button><button class="text" id="export">Export log</button></div></div></footer>
+<dialog id="modal"></dialog><div role="status" id="toast"></div>
+<script src="moves.js"></script><script src="petals.js"></script><script src="app.js"></script></body></html>
