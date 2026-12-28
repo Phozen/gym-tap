@@ -7,7 +7,7 @@ Gym Tap is a mobile-first workout logger for quick entries between sets. Pick an
 ## Logging a workout
 
 - In **Today**, tap the exercise name or **All exercises**. Browse 177 exercises by muscle and equipment, or tap a recent lift.
-- The 3D figure focuses on the muscles used. Pink shows the primary target and lavender shows assisting muscles. Drag to rotate, pinch to zoom or tap a muscle name to refocus. These illustrative highlights do not measure fatigue.
+- A small line under each exercise in the picker lists its primary muscle followed by assisting muscles. After selection, the logger focuses on your previous sets and the input wheels.
 - Tap a previous set to reuse it, or scroll the pickers. Weights move in 2.5 kg steps. For barbell bench press, enter the total weight of the plates, excluding the bar.
 - Tap **Save set** below the pickers. Tap the last set to edit it or use **Undo last set**.
 - On mobile, tap the flower to open **History** or **Progress**. History only shows workout dates that match your muscle and exercise filters. Tap a set to edit or delete it.
@@ -56,7 +56,7 @@ The HTTP preview supports logging and editing. To test offline mode, serve the f
 The [live app](https://gym-tap-umber.vercel.app) is hosted on Vercel. To deploy a copy, serve the repository root as a static site over HTTPS with no build command.
 
 - `app.js` handles pickers, storage, backup and editing. `insights.js` builds History and Progress.
-- `exercises.js`, `anatomy.js` and `stations.js` define the catalogue and muscle assignments. `figure.js` draws the interactive 3D model.
+- `exercises.js`, `anatomy.js` and `stations.js` define the catalogue and muscle assignments.
 - `moves.js` draws exercise icons. `petals.js` handles the save animation and page transitions.
 - `manifest.webmanifest` defines installation metadata and shortcuts.
 - `sw.js` caches the app for offline use. When changing app files, bump the release identifier and add any new runtime assets to the cache list. Test a reload offline before publishing.

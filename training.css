@@ -36,16 +36,6 @@ summary{cursor:pointer;position:absolute;right:0;top:-10px;line-height:44px;colo
 .chart button{min-width:0}
 .chart b{font-size:clamp(11px,3.1vw,14px)}
 .chart small{font-size:12px}
-canvas{width:100%;height:440px;display:block;touch-action:none;cursor:grab;background:radial-gradient(closest-side,#81315a44,transparent),radial-gradient(closest-side,transparent 87%,#ffd1e11a 87.3%,transparent 88%);mask-image:linear-gradient(transparent,#000 6% 88%,transparent)}
-canvas:active{cursor:grabbing}
-.targets{min-width:110px;padding-left:8px}
-.targets small{display:block;text-transform:uppercase;letter-spacing:.12em;font-size:11px}
-.targets small:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff78a6;margin-right:7px}
-.targets .assisting{margin-top:16px}
-.targets .assisting:before{background:#bd9eff}
-.targets button{display:block;font-size:16px;text-align:left}
-.focused{color:#ffbcd6}
-.assisting~.focused{color:#d4baff}
 .history select{text-align:left;font-size:16px;padding-inline:9px}
 .day summary{position:static}
 .day>summary{display:flex;align-items:center;gap:14px;font-size:21px;letter-spacing:-.03em;color:var(--ink);font-weight:bold;min-height:66px}
@@ -65,8 +55,8 @@ canvas:active{cursor:grabbing}
 .station summary::-webkit-details-marker{display:none}
 .station[open] summary{color:var(--pink)}
 dialog{scroll-padding-top:74px}
-.single button,.quick button,.targets button,#choices button,.chips button,.link{min-height:44px}
-.single button,.quick button,.targets button,#choices button,.link{font-size:16px}
+.single button,.quick button,#choices button,.chips button,.link{min-height:44px}
+.single button,.quick button,#choices button,.link{font-size:16px}
 .single .primary{color:#311526}
 .single small,.single label,#choices small,.logger small{font-size:14px;color:var(--soft)}
 .single select,.filters select{font:inherit;color:var(--ink);background:#322934;border:0;border-radius:12px;width:100%;padding:12px 8px;margin:10px 0 16px;min-width:0}
@@ -76,8 +66,9 @@ dialog{scroll-padding-top:74px}
 .single .move,#choices .move{width:36px;height:36px;flex:none}
 .single .name,#choices .row{text-align:left;justify-content:flex-start;gap:10px}
 #choices .row{padding:12px 0;width:100%}
-#choices small{display:block;margin-top:4px}
-.line,.quick,.anatomy,.title,.switch,.name,.chips,.inputs,.chart{display:flex;align-items:center}
+#choices small{display:block;margin-top:3px;font-size:13px;font-weight:400;line-height:1.35;color:#bdaeba}
+#choices small b{font-weight:500;color:#e2d2de}
+.line,.quick,.title,.switch,.name,.chips,.inputs,.chart{display:flex;align-items:center}
 .line,.title{justify-content:space-between;gap:10px}
 .single .link,.link{color:var(--pink);flex:none}
 .day .set .edit{margin-left:auto}
@@ -87,22 +78,18 @@ dialog{scroll-padding-top:74px}
 .quick{gap:20px;overflow:auto;white-space:nowrap;scrollbar-width:none}
 .quick button{flex:none;gap:7px;font-size:14px}
 .quick svg{width:16px;height:16px}
-.scene{flex:1;min-width:0}
-.stage{padding-block:12px}
+.quick,.stage{max-width:640px;margin-inline:auto}
+.stage{display:block;min-height:0;padding:14px 0 4px}
 .hero h1,.hero h1.long{font-size:clamp(26px,3vw,44px)}
 .hero #choose{margin-bottom:8px}
-.targets button{justify-content:flex-start}
+#reuse:empty{display:none}
 .logger .chips button{padding:7px 10px;font-size:14px}
 #today .text{font-size:14px;color:var(--soft)}
 @media(max-width:740px){
- canvas{height:clamp(190px,27svh,265px)}
  .logger{margin-top:6px}
- .targets button{font-size:14px}
- .anatomy{margin-inline:-8px}
  .logger .chips{margin:0 0 8px;gap:6px}
  .logger .chips button{font-size:13px;padding:6px 8px}
  .hero #choose{justify-content:flex-end}
- .stage{display:block}
 }
 .single .row{width:100%;min-height:52px;text-align:left;justify-content:flex-start}
 .single .row small{display:block;margin-top:4px}

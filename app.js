@@ -111,7 +111,7 @@ function refreshChoices(){
  for(const o of gear.options)o.disabled=o.index>0&&!base.some(x=>x.type===o.value)
  if(gear.selectedOptions[0].disabled)gear.selectedIndex=0
  const list=base.filter(x=>!gear.selectedIndex||x.type===gear.value)
- const row=x=>btn(movement(x.name)+'<span>'+x.name+'<small>'+x.primary+(x.assist.length?' · Assisting '+x.assist.join(', '):'')+'</small></span>',call('selectExercise',x.name),'row')
+ const row=x=>btn(movement(x.name)+'<span>'+x.name+'<small><b>'+x.primary+'</b>'+(x.assist.length?(x.primary==='Cardio'?' · ':' · Assisting ')+x.assist.join(', '):'')+'</small></span>',call('selectExercise',x.name),'row')
  const groups=unique(list.map(x=>target?(x.primary===target?'Primary':'Assisting'):x.primary))
  groups.sort((a,b)=>target?b.localeCompare(a):a.localeCompare(b))
  $('choices').innerHTML=groups.map(m=>{
@@ -189,17 +189,13 @@ function render(effect=''){
    const previous=log.filter(e=>e.name===draft.name&&e.day<renderedDay&&normalized(e))
    const latest=previous.reduce((d,e)=>e.day>d?e.day:d,'')
    const sets=previous.filter(e=>e.day===latest).map(normalized)
-   const x=ex(draft.name)
-   const focus=m=>'<button data-focus="'+m+'">'+m+'</button>'
    const quick=unique([draft.name,...log.slice().reverse().map(e=>e.name),'Barbell Bench Press','Lat Pulldown','Leg Press','Chest Fly','Dumbbell Shoulder Press']).slice(1,6)
    app.innerHTML='<div class="quick">'+btn('All exercises '+icon('down'),'exerciseMenu()','link')+quick.map(n=>btn(n,call('choose',n))).join('')+'</div>'+
-    '<div class="stage"><section class="hero"><h1><button id="choose" aria-haspopup="dialog"><span class="headline">'+titleWords(draft.name)+' <span class="chev">'+icon('down')+'</span></span></button></h1>'+
-    '<div class="anatomy"><div class="scene"><canvas id="mannequin" tabindex="0" aria-label="Drag to rotate, pinch to zoom or use arrow and plus or minus keys"></canvas></div><div class="targets"><small>'+(x.primary==='Cardio'?'Activity':'Primary')+'</small>'+focus(x.primary)+(x.assist.length?'<small class="assisting">'+(x.primary==='Cardio'?'Involved':'Assisting')+'</small>'+x.assist.map(focus).join(''):'')+'</div></div></section>'+
+    '<div class="stage"><section class="hero"><h1><button id="choose" aria-haspopup="dialog"><span class="headline">'+titleWords(draft.name)+' <span class="chev">'+icon('down')+'</span></span></button></h1></section>'+
     '<section class="logger"><div class="between"><small>'+(sets.length?'Last session · '+date(latest):'First session')+'</small>'+btn('Progress ↗',call('trend',draft.name),'link')+'</div>'+
     '<div class="chips" id="reuse">'+sets.map(e=>'<button>'+fmt(e)+'</button>').join('')+'</div>'+
     '<div class="picker" id="picker"></div><button id="save" class="main">'+icon('add')+'Save set</button>'+
     '<div id="today"></div></section></div>'
-   figure3D.attach(x)
    $('choose').onclick=()=>exerciseMenu()
    const sync=wheels($('picker'),draft)
    ;[...$('reuse').children].forEach((b,i)=>b.onclick=()=>sync.fill(sets[i]))
