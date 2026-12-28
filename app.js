@@ -194,12 +194,13 @@ document.addEventListener('keydown',e=>{
  goTab(i)
  if(mobileNav.matches){menu(false);bud.focus({preventScroll:true})}
 })
+function scrollPageTop(){document.body.scrollTop=0;window.scrollTo(0,0)}
 function goTab(i){
  if(i===tab)return
  const update=()=>{
    tab=i
    if(i===2)resetTrend()
-   render();window.scrollTo(0,0)
+   render();scrollPageTop()
  }
  if(window.changePage)window.changePage(update)
  else update()
@@ -215,7 +216,10 @@ function render(effect=''){
  app.className='shell '+effect
  if(tab!==0){
    records=log.map(e=>({...e,n:e.name,d:e.day,r:e.mode==='sec'?e.time/60:e.mode==='min'?e.time:e.reps}))
+   const control=app.contains(document.activeElement)?document.activeElement:null
+   const index=control?.tagName==='SELECT'?[...app.querySelectorAll('select')].indexOf(control):-1
    app.innerHTML=tab===1?historyView():progress()
+   if(index>=0)app.querySelectorAll('select')[index]?.focus({preventScroll:true})
    return
  }
  {
@@ -224,7 +228,7 @@ function render(effect=''){
    const sets=previous.filter(e=>e.day===latest).map(normalized)
    app.innerHTML='<div class="quick">'+btn('All exercises '+icon('down'),'exerciseMenu()','link')+'<div id="shortcuts" role="group" aria-label="Favourites and recent exercises"></div></div>'+
     '<div class="stage"><section class="hero"><h1><button id="choose" aria-label="Change exercise, '+draft.name+'" aria-haspopup="dialog"><span class="headline">'+titleWords(draft.name)+' <span class="chev">'+icon('down')+'</span></span></button></h1><button id="favourite" aria-label="Favourite '+draft.name+'" title="Favourite exercise" onclick="toggleFavourite()">'+icon('star')+'</button></section>'+
-    '<section class="logger"><div class="between"><small>'+(sets.length?'Last session · '+date(latest):'First session')+'</small>'+btn('Progress ↗',call('trend',draft.name),'link')+'</div>'+
+    '<section class="logger"><div class="between"><small>'+(sets.length?'Last session · '+date(latest):'First session')+'</small>'+btn('Progress '+icon('stats'),call('trend',draft.name),'link')+'</div>'+
     '<div class="chips" id="reuse">'+sets.map((e,i)=>'<button aria-label="Reuse set '+(i+1)+', '+fmt(e)+'">'+fmt(e)+'</button>').join('')+'</div>'+
     '<div class="picker" id="picker"></div><div id="compare"></div><button id="save" class="main">'+icon('add')+'Save set</button>'+
     '<div id="today"></div></section></div>'
@@ -349,7 +353,7 @@ $('backup').onclick=()=>{
          localStorage.setItem(key,JSON.stringify(merged))
          log=merged;local=true
        }catch{$('message').textContent='Could not save. Check storage and reopen Gym Tap before retrying.';return}
-       storage();selections.clear();draft=fresh(log.at(-1).name);modal.close();tab=1;render('enter');window.scrollTo(0,0);toast('Workouts restored')
+       storage();selections.clear();draft=fresh(log.at(-1).name);modal.close();tab=1;render('enter');scrollPageTop();toast('Workouts restored')
      }
    }catch{msg.textContent='Choose a valid Gym Tap JSON backup.'}
  }

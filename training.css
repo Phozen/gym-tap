@@ -126,3 +126,22 @@ dialog{scroll-padding-top:74px}
 .under .device small:not(.warn){color:#a49aa4}
 @media(max-width:390px){.chart button{min-width:35px}.chart{gap:2px}.unit{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Keep all scrollable content above the floating flower, including in standalone mode. */
+@media(max-width:740px){
+ html{height:100%;overflow:hidden;scroll-padding-bottom:0}
+ body{height:calc(100vh - var(--bottom));height:calc(100dvh - var(--bottom));min-height:0;overflow-y:auto;padding-bottom:0;scroll-padding-block:8px}
+ .under .actions{padding-right:0}
+ .bar{height:58px}
+ .stage{padding-top:8px}
+ .hero #choose{min-height:44px}
+ .logger{margin-top:0}
+ .hero{margin-bottom:0}
+}
+.logger .link{gap:6px}
+.logger .link svg{width:17px;height:17px}
+@media(max-width:740px) and (max-height:600px){
+ .bar{height:50px}
+ .stage{padding-top:0}
+}
+@media(max-width:360px){.hero h1{font-size:23px}}

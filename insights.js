@@ -4,8 +4,8 @@ let records=[],exercise,metric='muscle',selected='',filter='',liftFilter='',targ
 const unique=a=>[...new Set(a)]
 const by=(m,d,type)=>records.filter(r=>r.d===d&&(type==='direct'?ex(r.n).primary===m:ex(r.n).assist.includes(m)))
 function resetTrend(){exercise=draft.name;focusMuscle=ex(exercise).primary;metric='muscle';axis='top';fixedLoad=null}
-function go(v){tab=v==='Progress'?2:1;render();window.scrollTo(0,0)}
-function openLog(n){tab=0;choose(n);window.scrollTo(0,0)}
+function go(v){tab=v==='Progress'?2:1;render();scrollPageTop()}
+function openLog(n){tab=0;choose(n);scrollPageTop()}
 function browse(m){exerciseMenu(draft.name,openLog,m)}
 function editSet(i){edit(records[i].id)}
 const count=n=>n+' set'+(n===1?'':'s')
