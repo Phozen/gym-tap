@@ -135,8 +135,6 @@ html{scroll-padding-bottom:var(--bottom)}
 #repeat b{color:var(--ink)}
 #repeat svg{width:16px}
 #today:empty{display:none}
-.dock{position:fixed;z-index:4;bottom:0;left:0;width:100%;padding:14px var(--side) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#100d13 17%);pointer-events:none}
-#save{display:flex;max-width:520px;margin:auto;pointer-events:auto;min-height:56px}
 .under{padding-block:26px 16px}
 @media(max-width:740px){
  .hero h1{font-size:clamp(25px,7.35vw,40px)}
@@ -148,8 +146,6 @@ html{scroll-padding-bottom:var(--bottom)}
  .under{padding-bottom:12px}
  .under .device small{font-size:14px}
  .actions{gap:0 12px;justify-content:space-between}
- .dock{padding-right:90px}
- #save{max-width:none}
  #pages span{display:block;position:absolute;bottom:-21px;left:50%;transform:translateX(-50%);font-size:12px;color:#fff4fa;text-shadow:0 1px 5px #0c0710,0 0 6px #0c0710}
  #pages button:nth-child(1){--x:-180px;--y:-52px}
  #pages button:nth-child(2){--x:-120px;--y:-134px}
@@ -159,7 +155,7 @@ html{scroll-padding-bottom:var(--bottom)}
 @media(max-width:365px){.actions button{font-size:13px}}
 @media(max-width:740px){
  #pages span{bottom:-21px;background:#231923;color:#fff4fa;font-size:13px;padding:2px 8px;border-radius:10px;text-shadow:none}
- body:not(:has(.dock)) .actions{padding-right:64px;justify-content:flex-start}
+ .under .actions{padding-right:64px;justify-content:flex-start}
 }
 .under .device{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 0}
 .under .device small{color:#8b858e;font-size:13px;font-weight:400}

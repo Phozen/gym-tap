@@ -1,5 +1,5 @@
 // Change the release name whenever the static build changes.
-const release='gymtap-shell-v14'
+const release='gymtap-shell-v15'
 const files=['./','./app.js','./moves.js','./petals.js','./style.css','./branch.svg','./bough.svg','./flower.svg','./manifest.webmanifest','./icon180.png','./icon192.png','./icon512.png']
 const base=self.registration.scope
 const urls=files.map(file=>new URL(file,base).href)

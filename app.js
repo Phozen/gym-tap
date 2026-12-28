@@ -284,10 +284,10 @@ function render(effect=''){
    '<div class="stage"><section class="hero"><h1 class="'+(draft.name.length>23||draft.name.split(' ').some(w=>w.length>10)?'long':'')+'"><button id="choose" aria-haspopup="dialog" aria-label="Change exercise, '+draft.name+'">'+
    '<span class="art">'+movement(draft.name)+'</span><span class="headline">'+titleWords(draft.name)+' <span class="chev">'+icon('down')+'</span></span></button></h1>'+
    '<p class="previous">'+sub+'</p></section>'+
-   '<section class="logger"><div class="picker" id="picker"></div></section></div>'+
+   '<section class="logger"><div class="picker" id="picker"></div>'+
+   '<button id="save" class="main">'+icon('add')+'Save set</button></section></div>'+
    (previous?'<button id="repeat" aria-label="Fill pickers with last session, '+fmt(previous)+'">Last time: <b>'+fmt(previous)+'</b>'+icon('history')+'</button>':'')+
-   '<div id="today">'+session(renderedDay)+'</div>'+
-   '<div class="dock"><button id="save" class="main">'+icon('add')+'Save set</button></div>'
+   '<div id="today">'+session(renderedDay)+'</div>'
    ;[...$('categories').querySelectorAll('button')].forEach(b=>b.onclick=()=>switchGroup(b.textContent))
    positionMarker(from)
    markerObserver.observe($('categories'))
