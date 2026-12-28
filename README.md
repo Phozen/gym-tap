@@ -4,22 +4,16 @@
 
 Gym Tap is a mobile-first workout logger for quick entries between sets. Pick an exercise, scroll to the weight and reps, then tap **Save set**. The app dates each set automatically and works offline after initial setup.
 
-<p align="center">
-  <img src="docs/workout.png" width="31%" alt="Workout screen with the bench press picker set to 50 kg for 8 reps">
-  <img src="docs/history.png" width="31%" alt="History with consecutive sets grouped under each exercise">
-  <img src="docs/statistics.png" width="31%" alt="Statistics showing the heaviest bench press set on each training day">
-</p>
-
-*Workout, History and Statistics shown with sample data.*
-
 ## Logging a workout
 
-- Choose **Push**, **Pull**, **Legs**, **Cardio** or **Core**. Tap the exercise name to search the 92 exercises or filter by muscle group.
-- Set the wheels or tap **Last time** to load the final set from the previous training day for that exercise. Weights move in 2.5 kg increments. For barbell bench press, enter the combined weight of the plates, excluding the bar.
-- Tap **Save set**. To correct a set, tap its row under **Today** or in **History**.
-- On mobile, tap the flower in the bottom corner to open **History** or **Statistics**. Choose an exercise and tap a point on its chart to review that day's sets.
+- In **Today**, tap the exercise name or **All exercises**. Browse 177 exercises by muscle and equipment, or tap a recent lift.
+- The 3D figure focuses on the muscles used. Pink shows the primary target and lavender shows assisting muscles. Drag to rotate, pinch to zoom or tap a muscle name to refocus. These illustrative highlights do not measure fatigue.
+- Tap a previous set to reuse it, or scroll the pickers. Weights move in 2.5 kg steps. For barbell bench press, enter the total weight of the plates, excluding the bar.
+- Tap **Save set** below the pickers. Tap the last set to edit it or use **Undo last set**.
+- On mobile, tap the flower to open **History** or **Progress**. History only shows workout dates that match your muscle and exercise filters. Tap a set to edit or delete it.
+- In **Progress**, compare the latest two sessions for each lift, inspect direct and assisting sets by muscle, or track reps at a fixed weight. Volume includes all logged sets, including warm-ups.
 
-The chart uses one value per training day for each exercise.
+The default chart uses one value per training day for each exercise.
 
 | Exercise type | Daily value |
 | --- | --- |
@@ -61,7 +55,8 @@ The HTTP preview supports logging and editing. To test offline mode, serve the f
 
 The [live app](https://gym-tap-umber.vercel.app) is hosted on Vercel. To deploy a copy, serve the repository root as a static site over HTTPS with no build command.
 
-- `app.js` handles the exercise catalogue, pickers, storage, history and progress charts.
+- `app.js` handles pickers, storage, backup and editing. `insights.js` builds History and Progress.
+- `exercises.js`, `anatomy.js` and `stations.js` define the catalogue and muscle assignments. `figure.js` draws the interactive 3D model.
 - `moves.js` draws exercise icons. `petals.js` handles the save animation and page transitions.
 - `manifest.webmanifest` defines installation metadata and shortcuts.
 - `sw.js` caches the app for offline use. When changing app files, bump the release identifier and add any new runtime assets to the cache list. Test a reload offline before publishing.

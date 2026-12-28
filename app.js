@@ -1,31 +1,10 @@
-const groups = {
-  Push: {
-    Chest: ["Barbell Bench Press","Dumbbell Bench Press","Incline Dumbbell Press","Incline Barbell Press","Machine Chest Press","Chest Fly","Cable Fly","Pec Deck","Push-Up","Chest Dip"],
-    Shoulders: ["Dumbbell Shoulder Press","Barbell Overhead Press","Machine Shoulder Press","Arnold Press","Dumbbell Lateral Raise","Cable Lateral Raise","Front Raise"],
-    Triceps: ["Rope Pushdown","Straight Bar Pushdown","Overhead Triceps Extension","Skull Crusher","Close-Grip Bench Press","Triceps Dip"]
-  },
-  Pull: {
-    Back: ["Lat Pulldown","Close-Grip Lat Pulldown","Pull-Up","Assisted Pull-Up","Chin-Up","Seated Cable Row","Barbell Row","Single-Arm Dumbbell Row","Chest-Supported Row","T-Bar Row","Straight-Arm Pulldown","Deadlift"],
-    "Rear delts & traps": ["Face Pull","Reverse Pec Deck","Rear Delt Fly","Dumbbell Shrug","Barbell Shrug"],
-    "Biceps & forearms": ["Dumbbell Curl","Hammer Curl","Barbell Curl","EZ-Bar Curl","Preacher Curl","Cable Curl","Incline Dumbbell Curl","Reverse Curl","Wrist Curl"]
-  },
-  Legs: {
-    Quads: ["Barbell Back Squat","Front Squat","Goblet Squat","Hack Squat","Leg Press","Leg Extension","Bulgarian Split Squat","Walking Lunge","Step-Up"],
-    "Hamstrings & glutes": ["Romanian Deadlift","Dumbbell Romanian Deadlift","Seated Leg Curl","Lying Leg Curl","Hip Thrust","Glute Bridge","Cable Kickback","Hip Abduction","Hip Adduction"],
-    Calves: ["Standing Calf Raise","Seated Calf Raise","Leg Press Calf Raise"]
-  },
-  Cardio: ["Treadmill","Incline Walk","Stationary Bike","Elliptical","Stair Climber","Rowing Machine","Running","Cycling","Jump Rope","Swimming"],
-  Core: ["Plank","Side Plank","Crunch","Cable Crunch","Machine Crunch","Hanging Leg Raise","Lying Leg Raise","Russian Twist","Ab Wheel Rollout","Dead Bug","Pallof Press","Mountain Climbers"]
-}
-
 const $=id=>document.getElementById(id), app=$('app'),modal=$('modal')
 const paths={log:'M4 7v10m4-13v16m8-16v16m4-13v10M2 12h2m4 0h8m4 0h2',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v5l3 2',date:'M5 5h14q2 0 2 2v13H3V7q0-2 2-2m2-2v4m10-4v4M3 10h18',down:'m6 9 6 6 6-6',edit:'m4 16 12-12q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4',add:'M12 4v16M4 12h16',x:'M6 6l12 12M18 6 6 18',check:'m4 12 5 5L20 6'}
 paths.stats='M4 19V12m8 7V5m8 14V9'
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const day=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,'0')).join('-')
 const date=k=>new Date(k+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
-const catalog=[]
-for(const [group,parts] of Object.entries(groups))for(const [muscle,names] of Object.entries(Array.isArray(parts)?{[group]:parts}:parts))for(const name of names)catalog.push({name,group,muscle})
+for(const item of catalog)item.group=item.part
 const key='gymtap.web.1'
 let log=[],local=true,tab=0,serial=0,timer,renderedDay
 function storage(){ $('storage').textContent=local?'Saved on this device':'Temporary session · Export before closing';$('storage').className=local?'':'warn'}
@@ -49,12 +28,7 @@ function toast(msg,detail=''){
  ],{duration:1900,easing:'ease-out',fill:'forwards'})
  timer=setTimeout(()=>el.replaceChildren(),1900)
 }
-const modeFor=name=>{
- const i=catalog.findIndex(e=>e.name===name)
- if(i>=70)return 'min'
- if(i===26)return 'assist'
- return [8,9,22,25,27,63].includes(i)?'reps':'kg'
-}
+const modeFor=name=>ex(name).mode
 function normalized(e){
  const mode=modeFor(e.name)
  if(mode==='min')return ['sec','min'].includes(e.mode)?{...e,mode,time:e.time/(e.mode==='sec'?60:1)}:null
@@ -115,13 +89,6 @@ function runs(records){
  for(const e of records){if(out.at(-1)?.[0].name!==e.name)out.push([]);out.at(-1).push(e)}
  return out
 }
-function session(d){
- const entries=log.filter(e=>e.day===d)
- if(!entries.length)return ''
- const undo=tab===0&&log.at(-1)?.day===d?'<button class="text" id="undo">Undo last set</button>':''
- return '<section class="session"><div class="between"><div class="row"><h2>'+(tab===1?date(d):'Today')+'</h2><span class="count">'+entries.length+' set'+(entries.length===1?'':'s')+'</span></div>'+undo+'</div>'+
- runs(entries).map(r=>'<div class="exercise"><div class="row">'+movement(r[0].name)+'<div><h3>'+r[0].name+'</h3><small>'+r[0].group+(r[0].name==='Barbell Bench Press'?' · Total plates':'')+'</small></div></div><div class="setlist">'+r.map((e,i)=>'<button class="set" data-id="'+e.id+'"><span>Set '+(i+1)+'</span><b>'+fmt(e)+'</b>'+icon('edit')+'</button>').join('')+'</div></div>').join('')+'</section>'
-}
 function choose(name){
  selections.set(draft.group,draft)
  const next=fresh(name),cached=selections.get(next.group)
@@ -130,24 +97,29 @@ function choose(name){
  if(modal.open)modal.close()
  render('swap')
 }
-function exerciseMenu(start=draft.name,callback=choose,scoped=false){
- const item=catalog.find(e=>e.name===start)
- let group=item.group,muscle=item.muscle
- modal.innerHTML='<div class="between"><h2>'+ (scoped?group+' exercises':'Choose exercise') +'</h2><button class="icon" aria-label="Close">'+icon('x')+'</button></div><input placeholder="Search all 92 exercises" aria-label="Search all exercises" type="search"><div id="filters"></div><div id="list"></div>'
- modal.querySelector('button').onclick=()=>modal.close()
- const input=modal.querySelector('input')
- function fill(){
- const q=input.value.trim().toLowerCase()
- const muscles=[...new Set(catalog.filter(e=>e.group===group).map(e=>e.muscle))]
- const strip=(names,active,cls)=>'<div class="'+cls+'">'+names.map(n=>'<button class="'+(n===active?'active':'')+'">'+n+'</button>').join('')+'</div>'
- $('filters').innerHTML=q?'':(scoped?'':strip(Object.keys(groups),group,'cats'))+(muscles.length>1?strip(muscles,muscle,'muscles'):'')
- $('filters').querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{group=b.textContent;muscle=catalog.find(e=>e.group===group).muscle;fill()})
- $('filters').querySelectorAll('.muscles button').forEach(b=>b.onclick=()=>{muscle=b.textContent;fill()})
- const items=catalog.filter(e=>q?q.split(/\s+/).every(term=>[e.name,e.muscle,e.group].join(' ').toLowerCase().includes(term)):e.group===group&&e.muscle===muscle)
- $('list').innerHTML=items.map(e=>'<button class="'+(e.name===start?'active':'')+'">'+movement(e.name)+'<span>'+e.name+'</span>'+(e.name===start?icon('check'):'')+'</button>').join('')||'<p class="note">No matches</p>'
- $('list').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{modal.close();callback(items[i].name)});$('list').scrollTop=0}
- input.oninput=fill;fill();modal.showModal()
+function exerciseMenu(start=draft.name,callback=choose,muscle=''){
+ target=muscle
+ selectExercise=name=>{modal.close();callback(name)}
+ setupDialog('Exercises','<div class="filters"><select id="muscle" aria-label="Muscle" onchange="refreshChoices()">'+opt(['All muscles',...muscles.slice().sort()],muscle)+'</select><select id="gear" aria-label="Equipment" onchange="refreshChoices()">'+opt(['All equipment','Machine','Cable','Smith machine','Free weights','Bodyweight','Cardio'])+'</select></div><div id="choices"></div>')
+ refreshChoices()
 }
+function refreshChoices(){
+ const muscle=$('muscle'),gear=$('gear')
+ target=muscle.selectedIndex?muscle.value:''
+ const matches=x=>!target||x.primary===target||x.assist.includes(target)
+ const base=catalog.filter(matches)
+ for(const o of gear.options)o.disabled=o.index>0&&!base.some(x=>x.type===o.value)
+ if(gear.selectedOptions[0].disabled)gear.selectedIndex=0
+ const list=base.filter(x=>!gear.selectedIndex||x.type===gear.value)
+ const row=x=>btn(movement(x.name)+'<span>'+x.name+'<small>'+x.primary+(x.assist.length?' · Assisting '+x.assist.join(', '):'')+'</small></span>',call('selectExercise',x.name),'row')
+ const groups=unique(list.map(x=>target?(x.primary===target?'Primary':'Assisting'):x.primary))
+ groups.sort((a,b)=>target?b.localeCompare(a):a.localeCompare(b))
+ $('choices').innerHTML=groups.map(m=>{
+ const items=list.filter(x=>target?(m==='Primary')===(x.primary===target):x.primary===m)
+ return '<details class="station" '+(target||list.length<=10?'open':'')+'><summary>'+m+'<small>'+items.length+'</small></summary>'+items.map(row).join('')+'</details>'
+ }).join('')
+}
+
 function edit(id,copy){
  const index=log.findIndex(e=>e.id===id);if(index<0)return
  const d=copy||normalized(log[index])||fresh(log[index].name)
@@ -163,61 +135,12 @@ function edit(id,copy){
  modal.querySelector('.main').onclick=()=>{sync();log[index]={...d,day:log[index].day,id};if(index===log.length-1&&draft.name===d.name)draft=fresh(d.name);selections.delete(d.group);finish();toast('Set updated')}
  const del=modal.querySelector('.danger');del.onclick=()=>{del.textContent='Confirm deletion';del.onclick=()=>{log.splice(index,1);finish();toast('Set deleted')}}
 }
-let statName
-function points(name){
- const days=new Map(),mode=modeFor(name)
- for(const entry of log){
- if(entry.name!==name)continue
- const e=normalized(entry);if(!e)continue
- const d=days.get(e.day)||{day:e.day,sets:[],value:0}
- d.sets.push(e)
- if(mode==='min')d.value+=e.time
- else if(mode==='reps')d.value=Math.max(d.value,e.reps)
- else if(mode==='assist')d.value=d.sets.length===1?e.kg:Math.min(d.value,e.kg)
- else d.value=Math.max(d.value,e.kg)
- days.set(e.day,d)
- }
- return [...days.values()].sort((a,b)=>a.day.localeCompare(b.day))
-}
-function stats(){
- const name=statName,series=points(name),mode=modeFor(name)
- const unit=mode==='min'?'min':mode==='reps'?'reps':'kg'
- const metric={kg:name==='Barbell Bench Press'?'Heaviest set · total plates':'Heaviest set',assist:'Least assistance · lower is better',reps:'Most reps in one set',min:'Total minutes'}[mode]
- const skips=log.filter(e=>e.name===name&&!normalized(e)).length
- app.innerHTML='<div class="stats"><section class="progress"><button id="choose" class="choose"><span class="row"><span class="tile">'+movement(name)+'</span><span><strong>'+name+'</strong><small>'+metric+' per day</small></span></span>'+icon('down')+'</button><div id="graph"></div>'+(skips?'<p class="note">'+skips+' older entries use different units. Edit them in History to include them.</p>':'')+'</section><div id="detail"></div></div>'
- $('choose').onclick=()=>exerciseMenu(name,n=>{statName=n;stats()})
- const g=$('graph'),n=series.length
- if(!n){g.innerHTML='<div class="empty"><strong>No sessions yet</strong><p>Log a set to begin tracking '+name+'.</p><button class="text">Log exercise</button></div>';g.querySelector('button').onclick=()=>{tab=0;choose(name)};return}
- const vals=series.map(p=>p.value),lo=Math.min(...vals),hi=Math.max(...vals),delta=vals[n-1]-vals[0]
- const num=v=>Number(v.toFixed(2))
- const x=i=>n===1?170:20+i*300/(n-1),y=v=>hi===lo?78:138-(v-lo)*112/(hi-lo)
- const d=vals.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join(' ')
- const short=i=>date(series[i].day).split(' ').slice(0,2).join(' ')
- g.innerHTML='<div class="between summary">'+[['Latest',num(vals[n-1])],['Best',num(mode==='assist'?lo:hi)],['Change',n===1?'—':(delta>0?'+':'')+num(delta)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+' <small>'+(v==='—'?'':unit)+'</small></strong></div>').join('')+'</div><svg class="plot" viewBox="0 0 340 178"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#fbb5d2" stop-opacity=".23"/><stop offset="100%" stop-color="#fbb5d2" stop-opacity="0"/></linearGradient></defs>'+[26,82,138].map(h=>'<path d="M12 '+h+'H328" stroke="#544250" stroke-dasharray="4 4"/>').join('')+'<path d="'+d+' L'+x(n-1)+' 150 L'+x(0)+' 150Z" fill="url(#fade)"/><path pathLength="1" d="'+d+'" stroke="#fbb5d2" stroke-width="3" fill="none" stroke-linejoin="round"/>'+vals.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(n>50?2:4)+'" fill="#fbb5d2"/>').join('')+'<circle id="marker" r="8" fill="#241925" stroke="#ffc1d8" stroke-width="4"/><text x="6" y="172">'+short(0)+'</text>'+(n>1?'<text x="334" y="172" text-anchor="end">'+short(n-1)+'</text>':'')+'</svg>'+(n===1?'<small>Log another day to see your trend.</small>':'')
- function show(i){
- $('marker').setAttribute('cx',x(i));$('marker').setAttribute('cy',y(vals[i]))
- $('detail').innerHTML='<div class="between"><button class="icon" aria-label="Previous workout" '+(!i?'disabled':'')+'>‹</button><strong>'+date(series[i].day)+' · '+num(series[i].value)+' '+unit+'</strong><button class="icon" aria-label="Next workout" '+(i===n-1?'disabled':'')+'>›</button></div>'+series[i].sets.map((e,j)=>'<button class="set"><span>Set '+(j+1)+'</span><b>'+fmt(e)+'</b>'+icon('edit')+'</button>').join('')
- const buttons=$('detail').querySelectorAll('button')
- buttons[0].onclick=()=>show(i-1);buttons[1].onclick=()=>show(i+1)
- series[i].sets.forEach((e,j)=>buttons[j+2].onclick=()=>edit(e.id))
- }
- show(n-1)
- const plot=g.querySelector('.plot')
- plot.onclick=e=>{const r=plot.getBoundingClientRect();show(Math.max(0,Math.min(n-1,Math.round(((e.clientX-r.left)*340/r.width-20)*(n-1)/300))))}
-}
 const selections=new Map()
-function switchGroup(group){
- if(group===draft.group)return
- selections.set(draft.group,draft)
- draft=selections.get(group)||fresh(log.findLast(e=>e.group===group)?.name||catalog.find(e=>e.group===group).name)
- render('swap')
- $('categories').querySelector('.active')?.focus({preventScroll:true})
-}
 function titleWords(name){
  return name.split(' ').map((word,i)=>'<span class="word" style="--i:'+i+'">'+word+'</span>').join(' ')
 }
 const mobileNav=matchMedia('(max-width:740px)')
-const pageNames=['Workout','History','Statistics'],symbols=['log','history','stats']
+const pageNames=['Today','History','Progress'],symbols=['log','history','stats']
 const nav=$('tabs'),bud=$('bud'),pages=$('pages')
 pages.innerHTML=pageNames.map((name,i)=>'<button aria-label="'+name+'">'+icon(symbols[i])+'<span>'+name+'</span></button>').join('')
 function menu(open){
@@ -242,25 +165,13 @@ function goTab(i){
  if(i===tab)return
  const update=()=>{
    tab=i
-   if(i===2)statName=draft.name
+   if(i===2)resetTrend()
    render();window.scrollTo(0,0)
  }
  if(window.changePage)window.changePage(update)
  else update()
 }
-const markerObserver=new ResizeObserver(()=>positionMarker())
-function positionMarker(from){
- const categories=$('categories')
- if(!categories)return
- const active=categories.querySelector('.active'),mark=$('branchMark')
- const to=active.offsetLeft+active.offsetWidth/2
- mark.style.left=to+'px'
- if(Number.isFinite(from)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-   mark.animate([{transform:'translateX('+(from-to)+'px) rotate(-90deg)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.75,.2,1)'})
-}
 function render(effect=''){
- const from=effect==='swap'?$('branchMark')?.offsetLeft+10:null
- markerObserver.disconnect()
  renderedDay=day()
  $('date').innerHTML=icon('date')+date(renderedDay)
  menu(false)
@@ -269,31 +180,30 @@ function render(effect=''){
    b.setAttribute('aria-pressed',String(i===tab))
  })
  app.className='shell '+effect
- if(tab===2)return stats()
- if(tab===1){
-   const days=[...new Set(log.map(e=>e.day))].sort().reverse()
-   app.innerHTML='<div class="hist">'+(days.map(session).join('')||'<div class="empty"><h1>No workouts yet</h1><p>Save your first set to start your history.</p><button id="start" class="text">Start workout</button></div>')+'</div>'
-   if(!days.length)$('start').onclick=()=>goTab(0)
- }else{
-   const previousDay=log.filter(e=>e.name===draft.name&&e.day<renderedDay&&normalized(e)).sort((a,b)=>a.day.localeCompare(b.day)).at(-1)
-   const previous=previousDay&&normalized(previousDay)
-   const prev=log.findLast(e=>e.day===renderedDay&&e.name===draft.name),item=catalog.find(e=>e.name===draft.name)
-   const sub=prev?'Last set · '+fmt(prev):item.muscle===item.group?'First set':item.muscle
-   const tabs=Object.keys(groups).map(g=>'<button aria-pressed="'+(g===draft.group)+'" class="'+(g===draft.group?'active':'')+'">'+g+'</button>').join('')
-   app.innerHTML='<div class="cats" id="categories" role="group" aria-label="Workout category">'+tabs+'<i id="branchMark" aria-hidden="true"></i></div>'+
-   '<div class="stage"><section class="hero"><h1 class="'+(draft.name.length>23||draft.name.split(' ').some(w=>w.length>10)?'long':'')+'"><button id="choose" aria-haspopup="dialog" aria-label="Change exercise, '+draft.name+'">'+
-   '<span class="art">'+movement(draft.name)+'</span><span class="headline">'+titleWords(draft.name)+' <span class="chev">'+icon('down')+'</span></span></button></h1>'+
-   '<p class="previous">'+sub+'</p></section>'+
-   '<section class="logger"><div class="picker" id="picker"></div>'+
-   '<button id="save" class="main">'+icon('add')+'Save set</button></section></div>'+
-   (previous?'<button id="repeat" aria-label="Fill pickers with last session, '+fmt(previous)+'">Last time: <b>'+fmt(previous)+'</b>'+icon('history')+'</button>':'')+
-   '<div id="today">'+session(renderedDay)+'</div>'
-   ;[...$('categories').querySelectorAll('button')].forEach(b=>b.onclick=()=>switchGroup(b.textContent))
-   positionMarker(from)
-   markerObserver.observe($('categories'))
-   $('choose').onclick=()=>exerciseMenu(draft.name,choose,true)
+ if(tab!==0){
+   records=log.map(e=>({...e,n:e.name,d:e.day,r:e.mode==='sec'?e.time/60:e.mode==='min'?e.time:e.reps}))
+   app.innerHTML=tab===1?historyView():progress()
+   return
+ }
+ {
+   const previous=log.filter(e=>e.name===draft.name&&e.day<renderedDay&&normalized(e))
+   const latest=previous.reduce((d,e)=>e.day>d?e.day:d,'')
+   const sets=previous.filter(e=>e.day===latest).map(normalized)
+   const x=ex(draft.name)
+   const focus=m=>'<button data-focus="'+m+'">'+m+'</button>'
+   const quick=unique([draft.name,...log.slice().reverse().map(e=>e.name),'Barbell Bench Press','Lat Pulldown','Leg Press','Chest Fly','Dumbbell Shoulder Press']).slice(1,6)
+   app.innerHTML='<div class="quick">'+btn('All exercises '+icon('down'),'exerciseMenu()','link')+quick.map(n=>btn(n,call('choose',n))).join('')+'</div>'+
+    '<div class="stage"><section class="hero"><h1><button id="choose" aria-haspopup="dialog"><span class="headline">'+titleWords(draft.name)+' <span class="chev">'+icon('down')+'</span></span></button></h1>'+
+    '<div class="anatomy"><div class="scene"><canvas id="mannequin" tabindex="0" aria-label="Drag to rotate, pinch to zoom or use arrow and plus or minus keys"></canvas></div><div class="targets"><small>'+(x.primary==='Cardio'?'Activity':'Primary')+'</small>'+focus(x.primary)+(x.assist.length?'<small class="assisting">'+(x.primary==='Cardio'?'Involved':'Assisting')+'</small>'+x.assist.map(focus).join(''):'')+'</div></div></section>'+
+    '<section class="logger"><div class="between"><small>'+(sets.length?'Last session · '+date(latest):'First session')+'</small>'+btn('Progress ↗',call('trend',draft.name),'link')+'</div>'+
+    '<div class="chips" id="reuse">'+sets.map(e=>'<button>'+fmt(e)+'</button>').join('')+'</div>'+
+    '<div class="picker" id="picker"></div><button id="save" class="main">'+icon('add')+'Save set</button>'+
+    '<div id="today"></div></section></div>'
+   figure3D.attach(x)
+   $('choose').onclick=()=>exerciseMenu()
    const sync=wheels($('picker'),draft)
-   if($('repeat'))$('repeat').onclick=()=>{sync.fill(previous);toast('Pickers filled · '+fmt(draft))}
+   ;[...$('reuse').children].forEach((b,i)=>b.onclick=()=>sync.fill(sets[i]))
+   showLatest()
    $('save').onclick=()=>{
      sync()
      log.push({...draft,id:Date.now()+'-'+serial++,day:day()});persist()
@@ -303,21 +213,19 @@ function render(effect=''){
      }else toast('Set in memory only. Storage unavailable.')
      if(renderedDay!==day())render()
      else{
-       document.querySelector('.previous').textContent='Last set · '+fmt(draft)
-       $('today').innerHTML=session(day())
-       bindSession()
-
+       showLatest()
      }
    }
  }
- bindSession()
 }
-function bindSession(){
- document.querySelectorAll('.set[data-id]').forEach(b=>b.onclick=()=>edit(b.dataset.id))
- if($('undo'))$('undo').onclick=()=>{
-   if(log.at(-1)?.day!==day())return render()
-   log.pop();persist();render();toast('Last set removed')
- }
+function showLatest(){
+ const prev=log.findLast(e=>e.name===draft.name&&e.day===day())
+ $('today').innerHTML='<div class="between">'+(prev?btn('Last set · '+fmt(prev),call('edit',prev.id),'text'):'')+
+ (prev&&prev===log.at(-1)?btn('Undo last set','undoLast()','text'):'')+'</div>'
+}
+function undoLast(){
+ if(log.at(-1)?.day!==day())return render()
+ log.pop();persist();render();toast('Last set removed')
 }
 $('export').onclick=()=>{
  if(!log.length)return toast('No sets to export yet')
@@ -328,7 +236,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!modal.op
 setInterval(()=>{if(!modal.open&&day()!==renderedDay)render()},30000)
 const initialView=new URLSearchParams(location.search).get('view')
 if(initialView==='history')tab=1
-if(initialView==='statistics'){tab=2;statName=draft.name}
+if(initialView==='statistics'||initialView==='progress'){tab=2;resetTrend()}
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches
 render('enter')
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
