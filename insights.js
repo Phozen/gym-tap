@@ -10,7 +10,7 @@ function browse(m){exerciseMenu(draft.name,openLog,m)}
 function editSet(i){edit(records[i].id)}
 const count=n=>n+' set'+(n===1?'':'s')
 const opt=(a,v)=>a.map(n=>'<option '+(n===v?'selected':'')+'>'+n+'</option>').join('')
-const btn=(label,action,cl='')=>'<button class="'+cl+'" onclick="'+action+'">'+label+'</button>'
+const btn=(label,action,cl='',accessible='')=>'<button '+(accessible?'aria-label="'+accessible+'" ':'')+'class="'+cl+'" onclick="'+action+'">'+label+'</button>'
 const call=(fn,n)=>fn+"('"+n+"')"
 const heading=(title,sub)=>'<div class="title"><h1>'+title+'</h1><small>'+sub+'</small></div>'
 function sessions(a){
@@ -88,7 +88,7 @@ function overview(){
 }
 function chart(data,unit){
  const points=data.slice(-7),max=Math.max(1,...points.map(p=>p.y||0))
- return '<div class="chart">'+points.map(p=>btn('<b>'+(p.y??'–')+'</b><i style="height:'+(p.y===null?0:Math.max(3,p.y/max*105))+'px"></i><small>'+p.d.slice(8)+'/'+Number(p.d.slice(5,7))+'</small>',call('inspect',p.d))).join('')+'</div>'
+ return '<div class="chart">'+points.map(p=>btn('<b>'+(p.y??'–')+'</b><i style="height:'+(p.y===null?0:Math.max(3,p.y/max*105))+'px"></i><small>'+p.d.slice(8)+'/'+Number(p.d.slice(5,7))+'</small>',call('inspect',p.d),'','View '+date(p.d)+', '+(p.y===null?'no matching set':p.y+' '+unit))).join('')+'</div>'
 }
 function setAxis(kind){axis=kind;render()}
 function liftView(){
@@ -113,7 +113,7 @@ function liftView(){
  compareTable(a,b)+btn('Log this exercise',call('openLog',exercise),'primary')+
  '<h2 class="separator">Trend</h2><div class="chips">'+Object.keys(options).map(k=>btn(options[k],call('setAxis',k),axis===k?'chosen':'')).join('')+'</div>'+
  (axis==='reps'?'<label>Compare at (kg)<select onchange="fixedLoad=Number(this.value);render()">'+opt(loads,fixedLoad)+'</select></label>':'')+
- '<small>'+description+'</small>'+chart(data)+
+ '<small>'+description+'</small>'+chart(data,axis==='reps'?'reps':axis==='volume'?'kg volume':weighted?'kg':x.mode==='min'?'minutes':'reps')+
  '<h2>Every session</h2>'+seq.slice().reverse().map(s=>btn('<span>'+date(s.d)+'<small>'+s.sets.map(fmt).join(' · ')+'</small></span>',call('inspect',s.d),'row')).join('')
 }
 function progress(){
