@@ -93,58 +93,70 @@ function runs(records){
  for(const e of records){if(out.at(-1)?.[0].name!==e.name)out.push([]);out.at(-1).push(e)}
  return out
 }
-const favouriteKey='gymtap.favourites.1'
-let favourites=[]
+const lastLiftKey='gymtap.lastLift.1'
+let lastLift={}
 try{
- const saved=JSON.parse(localStorage.getItem(favouriteKey)||'[]')
- if(Array.isArray(saved))favourites=unique(saved.filter(ex))
+ const stored=JSON.parse(localStorage.getItem(lastLiftKey)||'{}')
+ for(const group of Object.keys(groups)){
+   const name=stored[group]
+   if(ex(name)?.part===group)lastLift[group]=name
+ }
+ if(ex(stored.current))draft=fresh(stored.current)
 }catch{}
-paths.star='M12 3 15 9 22 10 17 15 18 22 12 18 6 22 7 15 2 10 9 9Z'
-function toggleFavourite(){
- const name=draft.name,added=!favourites.includes(name)
- favourites=added?[name,...favourites]:favourites.filter(n=>n!==name)
- let message=added?'Added to favourites':'Removed from favourites'
- try{localStorage.setItem(favouriteKey,JSON.stringify(favourites))}catch{message+=' for this session'}
- updateShortcuts()
- toast(message)
+function rememberLift(){
+ lastLift[draft.group]=draft.name
+ lastLift.current=draft.name
+ try{localStorage.setItem(lastLiftKey,JSON.stringify(lastLift))}catch{}
 }
-function updateShortcuts(){
- const pin=$('favourite')
- pin.setAttribute('aria-pressed',String(favourites.includes(draft.name)))
- const recent=unique(log.slice().reverse().map(e=>e.name)).filter(n=>!favourites.includes(n)&&n!==draft.name).slice(0,5)
- const items=[...favourites.filter(n=>n!==draft.name),...recent]
- $('shortcuts').innerHTML=items.map(n=>btn((favourites.includes(n)?icon('star'):'')+n,call('choose',n))).join('')
- $('shortcuts').scrollLeft=0
+function splitControls(){
+ const main=['Push','Pull']
+ const other=Object.keys(groups).filter(g=>!main.includes(g))
+ const buttons=main.map(g=>'<button type="button" data-split="'+g+'" aria-pressed="'+(g===draft.group)+'" onclick="switchSplit(this.dataset.split)">'+g+'</button>').join('')
+ return '<div class="split" role="group" aria-label="Workout type"><div class="splitTabs">'+buttons+'</div>'+
+   '<label class="otherSplit">'+(other.includes(draft.group)?draft.group:'More')+icon('down')+
+   '<select aria-label="Other workouts" onchange="switchSplit(this.value)"><option value="" disabled '+(main.includes(draft.group)?'selected':'')+'>More</option>'+opt(other,draft.group)+'</select></label></div>'
+}
+function switchSplit(group){
+ if(group===draft.group||!Object.hasOwn(groups,group))return
+ const matches=name=>ex(name)?.part===group
+ const next=lastLift[group]||log.findLast(e=>matches(e.name))?.name||catalog.find(x=>x.part===group).name
+ choose(next)
+ const control=app.querySelector('[data-split="'+group+'"]')||app.querySelector('.otherSplit select')
+ control.focus({preventScroll:true})
 }
 function choose(name){
  selections.set(draft.name,draft)
  draft=selections.get(name)||fresh(name)
+ rememberLift()
  if(modal.open)modal.close()
  render('swap')
  $('choose').focus({preventScroll:true})
 }
+let library=catalog
 function exerciseMenu(start=draft.name,callback=choose,muscle=''){
+ const group=callback===choose?ex(start).part:''
+ library=group?catalog.filter(x=>x.part===group):catalog
+ const areas=group?[]:muscles.slice().sort()
+ const equipment=unique(library.map(x=>x.type)).sort()
  target=muscle
  selectExercise=name=>{modal.close();callback(name)}
- setupDialog('Exercises','<div class="filters"><select id="muscle" aria-label="Muscle" onchange="refreshChoices()">'+opt(['All muscles',...muscles.slice().sort()],muscle)+'</select><select id="gear" aria-label="Equipment" onchange="refreshChoices()">'+opt(['All equipment','Machine','Cable','Smith machine','Free weights','Bodyweight','Cardio'])+'</select></div><div id="choices"></div>')
+ setupDialog(group?group+' exercises':'Exercises','<div class="filters"><select id="muscle" '+(group?'hidden':'')+' aria-label="Muscle" onchange="refreshChoices()">'+opt(['All muscles',...areas],muscle)+'</select><select id="gear" '+(equipment.length===1?'hidden':'')+' aria-label="Equipment" onchange="refreshChoices()">'+opt(['All equipment',...equipment])+'</select></div><div id="choices"></div>')
  refreshChoices()
 }
 function refreshChoices(){
  const muscle=$('muscle'),gear=$('gear')
  target=muscle.selectedIndex?muscle.value:''
  const matches=x=>!target||x.primary===target||x.assist.includes(target)
- const base=catalog.filter(matches)
+ const base=library.filter(matches)
  for(const o of gear.options)o.disabled=o.index>0&&!base.some(x=>x.type===o.value)
  if(gear.selectedOptions[0].disabled)gear.selectedIndex=0
  const list=base.filter(x=>!gear.selectedIndex||x.type===gear.value)
  const row=x=>btn(movement(x.name)+'<span>'+x.name+'<small><b>'+x.primary+'</b>'+(x.assist.length?(x.primary==='Cardio'?' · ':' · Assisting ')+x.assist.join(', '):'')+'</small></span>',call('selectExercise',x.name),'row')
  const groups=unique(list.map(x=>target?(x.primary===target?'Primary':'Assisting'):x.primary))
  groups.sort((a,b)=>target?b.localeCompare(a):a.localeCompare(b))
- const saved=list.filter(x=>favourites.includes(x.name))
- const pinned=saved.length&&!target?'<details class="station" open><summary>Favourites<small>'+saved.length+'</small></summary>'+saved.map(row).join('')+'</details>':''
- $('choices').innerHTML=pinned+groups.map(m=>{
+ $('choices').innerHTML=groups.map(m=>{
  const items=list.filter(x=>target?(m==='Primary')===(x.primary===target):x.primary===m)
- return '<details class="station" '+(target||list.length<=10?'open':'')+'><summary>'+m+'<small>'+items.length+'</small></summary>'+items.map(row).join('')+'</details>'
+ return '<details class="station" '+(target||groups.length===1||list.length<=10?'open':'')+'><summary>'+m+'<small>'+items.length+'</small></summary>'+items.map(row).join('')+'</details>'
  }).join('')
 }
 
@@ -226,14 +238,13 @@ function render(effect=''){
    const previous=log.filter(e=>e.name===draft.name&&e.day<renderedDay&&normalized(e))
    const latest=previous.reduce((d,e)=>e.day>d?e.day:d,'')
    const sets=previous.filter(e=>e.day===latest).map(normalized)
-   app.innerHTML='<div class="quick">'+btn('All exercises '+icon('down'),'exerciseMenu()','link')+'<div id="shortcuts" role="group" aria-label="Favourites and recent exercises"></div></div>'+
-    '<div class="stage"><section class="hero"><h1><button id="choose" aria-label="Change exercise, '+draft.name+'" aria-haspopup="dialog"><span class="headline">'+titleWords(draft.name)+' <span class="chev">'+icon('down')+'</span></span></button></h1><button id="favourite" aria-label="Favourite '+draft.name+'" title="Favourite exercise" onclick="toggleFavourite()">'+icon('star')+'</button></section>'+
+   app.innerHTML=splitControls()+
+    '<div class="stage"><section class="hero"><h1><button id="choose" aria-label="Change exercise, '+draft.name+'" aria-haspopup="dialog"><span class="headline">'+titleWords(draft.name)+' <span class="chev">'+icon('down')+'</span></span></button></h1></section>'+
     '<section class="logger"><div class="between"><small>'+(sets.length?'Last session · '+date(latest):'First session')+'</small>'+btn('Progress '+icon('stats'),call('trend',draft.name),'link')+'</div>'+
     '<div class="chips" id="reuse">'+sets.map((e,i)=>'<button aria-label="Reuse set '+(i+1)+', '+fmt(e)+'">'+fmt(e)+'</button>').join('')+'</div>'+
     '<div class="picker" id="picker"></div><div id="compare"></div><button id="save" class="main">'+icon('add')+'Save set</button>'+
     '<div id="today"></div></section></div>'
    $('choose').onclick=()=>exerciseMenu()
-   updateShortcuts()
    const weighted=['kg','assist'].includes(draft.mode)
    const best=new Map()
    if(weighted)for(const set of previous){
@@ -353,7 +364,7 @@ $('backup').onclick=()=>{
          localStorage.setItem(key,JSON.stringify(merged))
          log=merged;local=true
        }catch{$('message').textContent='Could not save. Check storage and reopen Gym Tap before retrying.';return}
-       storage();selections.clear();draft=fresh(log.at(-1).name);modal.close();tab=1;render('enter');scrollPageTop();toast('Workouts restored')
+       storage();selections.clear();draft=fresh(log.at(-1).name);rememberLift();modal.close();tab=1;render('enter');scrollPageTop();toast('Workouts restored')
      }
    }catch{msg.textContent='Choose a valid Gym Tap JSON backup.'}
  }

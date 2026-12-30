@@ -55,8 +55,8 @@ summary{cursor:pointer;position:absolute;right:0;top:-10px;line-height:44px;colo
 .station summary::-webkit-details-marker{display:none}
 .station[open] summary{color:var(--pink)}
 dialog{scroll-padding-top:74px}
-.single button,.quick button,#choices button,.chips button,.link{min-height:44px}
-.single button,.quick button,#choices button,.link{font-size:16px}
+.single button,#choices button,.chips button,.link{min-height:44px}
+.single button,#choices button,.link{font-size:16px}
 .single .primary{color:#311526}
 .single small,.single label,#choices small,.logger small{font-size:14px;color:var(--soft)}
 .single select,.filters select{font:inherit;color:var(--ink);background:#322934;border:0;border-radius:12px;width:100%;padding:12px 8px;margin:10px 0 16px;min-width:0}
@@ -68,17 +68,14 @@ dialog{scroll-padding-top:74px}
 #choices .row{padding:12px 0;width:100%}
 #choices small{display:block;margin-top:3px;font-size:13px;font-weight:400;line-height:1.35;color:#bdaeba}
 #choices small b{font-weight:500;color:#e2d2de}
-.line,.quick,.title,.switch,.name,.chips,.inputs,.chart{display:flex;align-items:center}
+.line,.title,.switch,.name,.chips,.inputs,.chart{display:flex;align-items:center}
 .line,.title{justify-content:space-between;gap:10px}
 .single .link,.link{color:var(--pink);flex:none}
 .day .set .edit{margin-left:auto}
 .day article{margin-bottom:24px}
 .chart button{display:grid;justify-items:center}
 .chart small{font-size:12px}
-.quick{gap:20px;overflow:auto;white-space:nowrap;scrollbar-width:none}
-.quick button{flex:none;gap:7px;font-size:14px}
-.quick svg{width:16px;height:16px}
-.quick,.stage{max-width:640px;margin-inline:auto}
+.stage{max-width:640px;margin-inline:auto}
 .stage{display:block;min-height:0;padding:14px 0 4px}
 .hero h1,.hero h1.long{font-size:clamp(26px,3vw,44px)}
 .hero #choose{margin-bottom:8px}
@@ -97,22 +94,14 @@ dialog{scroll-padding-top:74px}
 .single .set{justify-content:flex-start}
 .single .title small{flex:none}
 
-/* Keep the library reachable even when the exercise shortcuts scroll. */
-.quick{overflow:visible;gap:16px}
-#shortcuts{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;min-width:0}
-#shortcuts button{color:#eadce4}
-#shortcuts svg,#favourite[aria-pressed=true] svg{fill:var(--pink);stroke:var(--pink)}
 .hero{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .hero h1{flex:1;min-width:0;overflow-wrap:anywhere}
 .hero #choose{margin:0;min-height:48px}
-#favourite{width:48px;height:48px;flex:none;color:#d6c4d0}
-#favourite svg{width:24px;height:24px}
 .unit{position:relative;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px}
 .unit svg{width:16px;height:16px;color:var(--soft)}
 .unit select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .col .track{margin-top:0}
 .unit:focus-within,:is(button,summary,select):focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:8px}
-#shortcuts button:focus-visible,.quick button:focus-visible{outline-offset:-2px}
 #compare:not(:empty){text-align:center;margin:0 0 14px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 #save[aria-disabled=true]{opacity:.75}
 #today h2{font-size:21px}
@@ -145,3 +134,17 @@ dialog{scroll-padding-top:74px}
  .stage{padding-top:0}
 }
 @media(max-width:360px){.hero h1{font-size:23px}}
+
+.split{display:flex;align-items:center;gap:12px;max-width:640px;margin:auto}
+.splitTabs{display:flex;flex:1;position:relative;isolation:isolate;background:#ffffff0c;border-radius:28px;padding:3px}
+.splitTabs button{flex:1;min-height:44px;font-size:16px;color:var(--soft);font-weight:600}
+.splitTabs:before{content:"";position:absolute;z-index:-1;inset:3px auto 3px 3px;width:calc(50% - 3px);border-radius:24px;background:var(--pink);transition:transform .2s ease,opacity .15s}
+.splitTabs:has(button:last-child[aria-pressed=true]):before{transform:translateX(100%)}
+.splitTabs:not(:has([aria-pressed=true])):before{opacity:0}
+.splitTabs button[aria-pressed=true]{color:#331b28}
+.otherSplit{position:relative;display:flex;justify-content:center;align-items:center;gap:5px;min-width:80px;min-height:44px;color:var(--soft);font-weight:600;font-size:15px}
+.otherSplit svg{width:16px;height:16px}
+.otherSplit select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+.otherSplit:focus-within{outline:2px solid var(--pink);border-radius:12px}
+.split:not(:has([aria-pressed=true])) .otherSplit{color:var(--pink)}
+@media(prefers-reduced-motion:reduce){.splitTabs:before{transition:none}}

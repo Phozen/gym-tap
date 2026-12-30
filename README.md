@@ -6,7 +6,7 @@ Gym Tap is a mobile-first workout logger for quick entries between sets. Pick an
 
 ## Logging a workout
 
-- In **Today**, tap the exercise name or **All exercises**. Browse 177 exercises by muscle and equipment, or tap a recent lift. Tap the star beside a lift to keep it in Favourites on this device. Switching exercises preserves your unsaved picker values for each lift during the session.
+- In **Today**, switch between **Push** and **Pull** or use **More** for Legs, Cardio and Core. Each workout remembers its last exercise. Tap the exercise name to browse that workout by muscle or equipment. Switching exercises preserves your unsaved picker values for each lift during the session.
 - A small line under each exercise in the picker lists its primary muscle followed by assisting muscles. After selection, the logger focuses on your previous sets and the input wheels.
 - Tap a previous set to reuse it, or scroll the pickers. Tap a wheel label for a native selector that also works with a keyboard. Weights move in 2.5 kg steps. For the chosen weight, the comparison uses the most reps in a single set on the last day you used it. For barbell bench press, enter the total weight of the plates, excluding the bar.
 - Tap **Save set** below the pickers. Tap any set under the selected exercise to edit it or use **Undo last set**. The save button shows which set comes next.
