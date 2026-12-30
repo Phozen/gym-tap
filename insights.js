@@ -5,7 +5,7 @@ const unique=a=>[...new Set(a)]
 const by=(m,d,type)=>records.filter(r=>r.d===d&&(type==='direct'?ex(r.n).primary===m:ex(r.n).assist.includes(m)))
 function resetTrend(){exercise=draft.name;focusMuscle=ex(exercise).primary;metric='muscle';axis='top';fixedLoad=null}
 function go(v){tab=v==='Progress'?2:1;render();scrollPageTop()}
-function openLog(n){tab=0;choose(n);scrollPageTop()}
+function openLog(n){choose(n);scrollPageTop()}
 function browse(m){exerciseMenu(draft.name,openLog,m)}
 function editSet(i){edit(records[i].id)}
 const count=n=>n+' set'+(n===1?'':'s')
@@ -26,7 +26,7 @@ function historyView(){
  const matches=records.filter(r=>liftFilter?r.n===liftFilter:lifts.includes(r.n))
  const dates=unique(matches.map(r=>r.d)).sort().reverse()
  if(!dates.includes(selected))selected=dates[0]
- const select=(label,items,key,value)=>'<label>'+label+'<select onchange="'+key+'=this.selectedIndex?this.value:\'\';selected=\'\';'+(key==='filter'?'liftFilter=\'\';':'')+'render()">'+opt(['All '+label.toLowerCase()+'s',...items],value)+'</select></label>'
+ const select=(label,items,key,value)=>'<label>'+label+'<select onchange="leaveScreen();'+key+'=this.selectedIndex?this.value:\'\';selected=\'\';'+(key==='filter'?'liftFilter=\'\';':'')+'render()">'+opt(['All '+label.toLowerCase()+'s',...items],value)+'</select></label>'
  return '<div class="single history">'+heading('History',dates.length+' workout day'+(dates.length===1?'':'s'))+'<div class="inputs">'+select('Muscle',options,'filter',filter)+select('Exercise',lifts,'liftFilter',liftFilter)+'</div>'+
  (dates.map(d=>{
  const a=matches.filter(r=>r.d===d)
@@ -64,8 +64,8 @@ function change(a,b){
  if(!w&&!r)return 'Same top set'
  return (a.mode==='assist'?(w?diff(w,'kg')+' assistance':'Same assistance'):diff(w,'kg'))+' · '+diff(r,'reps').toLowerCase()
 }
-function muscleTrend(m){focusMuscle=m;metric='muscle';go('Progress')}
-function trend(n){exercise=n;focusMuscle=ex(n).primary;metric='exercise';fixedLoad=null;axis='top';go('Progress')}
+function muscleTrend(m){if(tab===2&&metric==="muscle"&&focusMuscle===m)return;leaveScreen();focusMuscle=m;metric='muscle';go('Progress')}
+function trend(n){if(tab===2&&metric==="exercise"&&exercise===n)return;leaveScreen();exercise=n;focusMuscle=ex(n).primary;metric='exercise';fixedLoad=null;axis='top';go('Progress')}
 function compareTable(a,b){
  const cell=s=>s?fmt(normalized(s)):'—'
  return '<div class="grid"><small>Set</small><small>'+(b?stamp(b.d):'Previous')+'</small><small>'+stamp(a.d)+'</small>'+
@@ -90,7 +90,7 @@ function chart(data,unit){
  const points=data.slice(-7),max=Math.max(1,...points.map(p=>p.y||0))
  return '<div class="chart">'+points.map(p=>btn('<b>'+(p.y??'–')+'</b><i style="height:'+(p.y===null?0:Math.max(3,p.y/max*105))+'px"></i><small>'+p.d.slice(8)+'/'+Number(p.d.slice(5,7))+'</small>',call('inspect',p.d),'','View '+date(p.d)+', '+(p.y===null?'no matching set':p.y+' '+unit))).join('')+'</div>'
 }
-function setAxis(kind){axis=kind;render()}
+function setAxis(kind){if(axis===kind)return;leaveScreen();axis=kind;render()}
 function liftView(){
  const seq=series(exercise),x=ex(exercise),a=seq.at(-1),b=seq.at(-2)
  if(!a)return '<p>Log a set to start tracking this exercise.</p>'+btn('Log exercise',call('openLog',exercise),'primary')
@@ -112,7 +112,7 @@ function liftView(){
  return '<div class="line"><small>Latest · '+date(a.d)+'</small>'+btn('All '+focusMuscle.toLowerCase()+' lifts',call('muscleTrend',focusMuscle),'link')+'</div><div class="score">'+summary(a)+'</div><strong>'+change(a,b)+'</strong>'+sameText+
  compareTable(a,b)+btn('Log this exercise',call('openLog',exercise),'primary')+
  '<h2 class="separator">Trend</h2><div class="chips">'+Object.keys(options).map(k=>btn(options[k],call('setAxis',k),axis===k?'chosen':'')).join('')+'</div>'+
- (axis==='reps'?'<label>Compare at (kg)<select onchange="fixedLoad=Number(this.value);render()">'+opt(loads,fixedLoad)+'</select></label>':'')+
+ (axis==='reps'?'<label>Compare at (kg)<select onchange="leaveScreen();fixedLoad=Number(this.value);render()">'+opt(loads,fixedLoad)+'</select></label>':'')+
  '<small>'+description+'</small>'+chart(data,axis==='reps'?'reps':axis==='volume'?'kg volume':weighted?'kg':x.mode==='min'?'minutes':'reps')+
  '<h2>Every session</h2>'+seq.slice().reverse().map(s=>btn('<span>'+date(s.d)+'<small>'+s.sets.map(fmt).join(' · ')+'</small></span>',call('inspect',s.d),'row')).join('')
 }
@@ -121,4 +121,4 @@ function progress(){
  const m=metric==='muscle',choice=catalog.find(x=>x.primary===focusMuscle&&series(x.name).length)?.name||catalog.find(x=>x.primary===focusMuscle)?.name||exercise
  return '<div class="single">'+heading('Progress','')+'<div class="switch">'+btn('Muscle',call('muscleTrend',focusMuscle),m?'active':'')+btn('Exercise',call('trend',m?choice:exercise),m?'':'active')+'</div><select aria-label="Progress for" onchange="'+(m?'muscleTrend':'trend')+'(this.value)">'+opt(m?muscles:catalog.map(x=>x.name),m?focusMuscle:exercise)+'</select>'+(m?overview():liftView())+'</div>'
 }
-function inspect(d){selected=d;liftFilter=metric==='exercise'?exercise:'';filter=metric==='muscle'?focusMuscle:'';go('History')}
+function inspect(d){leaveScreen();selected=d;liftFilter=metric==='exercise'?exercise:'';filter=metric==='muscle'?focusMuscle:'';go('History')}

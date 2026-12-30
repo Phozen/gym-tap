@@ -13,6 +13,8 @@ Gym Tap is a mobile-first workout logger for quick entries between sets. Pick an
 - On mobile, tap the flower to open **History** or **Progress**. History only shows workout dates that match your muscle and exercise filters. Tap a set to edit or delete it.
 - In **Progress**, compare the latest two sessions for each lift, inspect direct and assisting sets by muscle, or track reps at a fixed weight. Volume includes all logged sets, including warm-ups.
 
+Use **Back** in the top left to return to the previous exercise, filters or page. Back leaves saved sets intact. Use **Undo last set** to remove a set.
+
 The default chart uses one value per training day for each exercise.
 
 | Exercise type | Daily value |

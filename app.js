@@ -125,6 +125,9 @@ function switchSplit(group){
  control.focus({preventScroll:true})
 }
 function choose(name){
+ if(tab===0&&name===draft.name){if(history.state?.sheet)dismissSheet();return}
+ leaveScreen()
+ tab=0
  selections.set(draft.name,draft)
  draft=selections.get(name)||fresh(name)
  rememberLift()
@@ -139,7 +142,7 @@ function exerciseMenu(start=draft.name,callback=choose,muscle=''){
  const areas=group?[]:muscles.slice().sort()
  const equipment=unique(library.map(x=>x.type)).sort()
  target=muscle
- selectExercise=name=>{modal.close();callback(name)}
+ selectExercise=name=>{if(callback!==choose&&callback!==openLog)modal.close();callback(name)}
  setupDialog(group?group+' exercises':'Exercises','<div class="filters"><select id="muscle" '+(group?'hidden':'')+' aria-label="Muscle" onchange="refreshChoices()">'+opt(['All muscles',...areas],muscle)+'</select><select id="gear" '+(equipment.length===1?'hidden':'')+' aria-label="Equipment" onchange="refreshChoices()">'+opt(['All equipment',...equipment])+'</select></div><div id="choices"></div>')
  refreshChoices()
 }
@@ -164,16 +167,17 @@ function edit(id,copy){
  const index=log.findIndex(e=>e.id===id);if(index<0)return
  const d=copy||normalized(log[index])||fresh(log[index].name)
  modal.innerHTML='<div class="between"><h2 id="dialog-title">Edit set</h2><button class="icon" aria-label="Cancel">'+icon('x')+'</button></div><p class="note">'+date(log[index].day)+' · Originally '+fmt(log[index])+'</p><button class="choose">'+movement(d.name)+d.name+icon('down')+'</button><div class="picker"></div><button class="main">Save changes</button><button class="danger">Delete set</button>'
- modal.querySelector('.icon').onclick=()=>modal.close()
- modal.showModal()
+ modal.querySelector('.icon').onclick=dismissSheet
+ openSheet()
  const sync=wheels(modal.querySelector('.picker'),d)
- modal.querySelector('.choose').onclick=()=>{sync();modal.close();exerciseMenu(d.name,name=>{
+ modal.querySelector('.choose').onclick=()=>{sync();modal.close();resumeEdit=()=>edit(id,d);exerciseMenu(d.name,name=>{
+ resumeEdit=null
  const next=fresh(name)
  if(next.mode===d.mode)Object.assign(next,{kg:d.kg,reps:d.reps,time:d.time})
  edit(id,next)})}
  function finish(){
    selections.delete(logName)
-   persist();modal.close();render()
+   persist();render();dismissSheet()
    if(tab===0)$('choose').focus({preventScroll:true})
  }
  const logName=log[index].name
@@ -206,10 +210,86 @@ document.addEventListener('keydown',e=>{
  goTab(i)
  if(mobileNav.matches){menu(false);bud.focus({preventScroll:true})}
 })
+// Only navigation state goes into browser history. Saved sets always come from the live log.
+history.scrollRestoration='manual'
+function screenState(){
+ const details=[...app.querySelectorAll('details')]
+ return {gymTap:true,tab,draft:{...draft},exercise,metric,selected,filter,liftFilter,focusMuscle,axis,fixedLoad,
+   scroll:document.body.scrollTop||window.scrollY,
+   open:details.flatMap((el,i)=>el.open?[i]:[]),day:day()}
+}
+function updateBack(){
+ const visible=!!history.state?.back
+ $('back').hidden=!visible
+ document.querySelector('.brand').hidden=visible
+}
+function leaveScreen(){
+ if(!history.state?.sheet){
+   history.replaceState({...screenState(),back:!!history.state?.back},'')
+   history.pushState({gymTap:true,back:true},'')
+ }else history.replaceState({gymTap:true,back:true},'')
+}
+function openSheet(){
+ if(!history.state?.sheet){
+   history.replaceState({...screenState(),back:!!history.state?.back},'')
+   history.pushState({...history.state,sheet:true},'')
+ }
+ modal.showModal()
+ modal.scrollTop=0
+}
+let resumeEdit=null
+function dismissSheet(){
+ if(resumeEdit){
+   const resume=resumeEdit
+   resumeEdit=null
+   modal.close()
+   resume()
+   return
+ }
+ if(history.state?.sheet)history.back()
+ else modal.close()
+}
+function restoreScreen(state){
+ if(!state?.gymTap)return
+ if(modal.open){
+   if(resumeEdit){dismissSheet();return}
+   modal.close()
+   updateBack()
+   return
+ }
+ if(!state.draft)return
+ selections.set(draft.name,draft)
+ ;({tab,exercise,metric,selected,filter,liftFilter,focusMuscle,axis,fixedLoad}=state)
+ draft=state.day===day()?{...state.draft}:fresh(state.draft.name)
+ selections.set(draft.name,draft)
+ rememberLift()
+ render()
+ if(state.open){
+   app.querySelectorAll('details').forEach((el,i)=>el.open=state.open.includes(i))
+ }
+ const title=app.querySelector('h1')
+ if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
+ document.body.scrollTop=state.scroll
+ window.scrollTo(0,state.scroll)
+}
+$('back').onclick=()=>{if(nav.classList.contains('open'))menu(false);else if(history.state?.back)history.back()}
+modal.addEventListener('cancel',event=>{event.preventDefault();dismissSheet()})
+window.addEventListener('popstate',event=>{
+ if(event.state?.sheet){
+   // A discarded dialog cannot be submitted again with Forward.
+   history.back()
+   return
+ }
+ restoreScreen(event.state)
+})
+window.addEventListener('pagehide',()=>{
+ if(!modal.open)history.replaceState({...screenState(),back:!!history.state?.back},'')
+})
 function scrollPageTop(){document.body.scrollTop=0;window.scrollTo(0,0)}
 function goTab(i){
  if(i===tab)return
  const update=()=>{
+   leaveScreen()
    tab=i
    if(i===2)resetTrend()
    render();scrollPageTop()
@@ -218,7 +298,12 @@ function goTab(i){
  else update()
 }
 function render(effect=''){
+ renderContent(effect)
+ if(!history.state?.sheet)history.replaceState({...screenState(),back:!!history.state?.back},'')
+}
+function renderContent(effect=''){
  renderedDay=day()
+ updateBack()
  $('date').innerHTML=icon('date')+date(renderedDay)
  menu(false)
  ;[...pages.children].forEach((b,i)=>{
@@ -299,13 +384,15 @@ const initialView=new URLSearchParams(location.search).get('view')
 if(initialView==='history')tab=1
 if(initialView==='statistics'||initialView==='progress'){tab=2;resetTrend()}
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches
-render('enter')
+if(history.state?.sheet)history.replaceState({...history.state,sheet:false},'')
+if(history.state?.gymTap&&history.state.draft)restoreScreen(history.state)
+else render('enter')
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
 let promptInstall=null
 function setupDialog(title,html){
  modal.innerHTML='<div class="between"><h2 id="dialog-title">'+title+'</h2><button class="icon" aria-label="Close">'+icon('x')+'</button></div>'+html
- modal.querySelector('.icon').onclick=()=>modal.close()
- if(!modal.open)modal.showModal()
+ modal.querySelector('.icon').onclick=dismissSheet
+ if(!modal.open)openSheet()
 }
 function installHelp(){
  const steps=ios?'<li>Open this page in <b>Safari</b> and tap <b>Share</b>. If needed, tap the menu first.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li>':'<li>Open your browser menu.</li><li>Choose <b>Install Gym Tap</b>, <b>Install page as app</b> or <b>Add to Home Screen</b>, if supported.</li>'
@@ -364,7 +451,7 @@ $('backup').onclick=()=>{
          localStorage.setItem(key,JSON.stringify(merged))
          log=merged;local=true
        }catch{$('message').textContent='Could not save. Check storage and reopen Gym Tap before retrying.';return}
-       storage();selections.clear();draft=fresh(log.at(-1).name);rememberLift();modal.close();tab=1;render('enter');scrollPageTop();toast('Workouts restored')
+       storage();selections.clear();draft=fresh(log.at(-1).name);rememberLift();leaveScreen();modal.close();tab=1;render('enter');scrollPageTop();toast('Workouts restored')
      }
    }catch{msg.textContent='Choose a valid Gym Tap JSON backup.'}
  }

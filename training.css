@@ -148,3 +148,6 @@ dialog{scroll-padding-top:74px}
 .otherSplit:focus-within{outline:2px solid var(--pink);border-radius:12px}
 .split:not(:has([aria-pressed=true])) .otherSplit{color:var(--pink)}
 @media(prefers-reduced-motion:reduce){.splitTabs:before{transition:none}}
+#back{display:flex;align-items:center;gap:3px;min-height:44px;min-width:72px;color:var(--pink);font-size:16px;font-weight:600}
+#back svg{width:22px;height:22px}
+#back[hidden],.bar .brand[hidden]{display:none}
