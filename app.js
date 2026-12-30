@@ -214,7 +214,7 @@ document.addEventListener('keydown',e=>{
 history.scrollRestoration='manual'
 function screenState(){
  const details=[...app.querySelectorAll('details')]
- return {gymTap:true,tab,draft:{...draft},exercise,metric,selected,filter,liftFilter,focusMuscle,axis,fixedLoad,
+ return {gymTap:true,tab,draft:{...draft},exercise,metric,selected,filter,liftFilter,historySplit,focusMuscle,axis,fixedLoad,
    scroll:document.body.scrollTop||window.scrollY,
    open:details.flatMap((el,i)=>el.open?[i]:[]),day:day()}
 }
@@ -259,7 +259,8 @@ function restoreScreen(state){
  }
  if(!state.draft)return
  selections.set(draft.name,draft)
- ;({tab,exercise,metric,selected,filter,liftFilter,focusMuscle,axis,fixedLoad}=state)
+ ;({tab,exercise,metric,selected,filter,liftFilter,historySplit,focusMuscle,axis,fixedLoad}=state)
+ historySplit=historySplit||''
  draft=state.day===day()?{...state.draft}:fresh(state.draft.name)
  selections.set(draft.name,draft)
  rememberLift()
@@ -304,6 +305,7 @@ function render(effect=''){
 function renderContent(effect=''){
  renderedDay=day()
  updateBack()
+ $('export').textContent=tab===1?'Export full log':'Export log'
  $('date').innerHTML=icon('date')+date(renderedDay)
  menu(false)
  ;[...pages.children].forEach((b,i)=>{
@@ -373,10 +375,11 @@ function undoLast(){
  if(log.at(-1)?.day!==day())return render()
  log.pop();persist();showLatest();$('save').focus({preventScroll:true});toast('Last set removed')
 }
-$('export').onclick=()=>{
- if(!log.length)return toast('No sets to export yet')
- const text=[...new Set(log.map(e=>e.day))].sort().reverse().map(d=>date(d)+'\n\n'+runs(log.filter(e=>e.day===d)).map(r=>r[0].group+' · '+r[0].name+(r[0].name==='Barbell Bench Press'?' (total plates)':'')+'\n'+r.map(fmt).join('\n')).join('\n\n')).join('\n\n')
- const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));link.download='GymTap-'+day()+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+$('export').onclick=()=>downloadTextLog(log,day())
+function downloadTextLog(sets,label){
+ if(!sets.length)return toast('No sets to export yet')
+ const text=[...new Set(sets.map(e=>e.day))].sort().reverse().map(d=>date(d)+'\n\n'+runs(sets.filter(e=>e.day===d)).map(r=>r[0].group+' · '+r[0].name+(r[0].name==='Barbell Bench Press'?' (total plates)':'')+'\n'+r.map(fmt).join('\n')).join('\n\n')).join('\n\n')
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));link.download='GymTap-'+label+'.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!modal.open&&day()!==renderedDay){selections.clear();render()}})
 setInterval(()=>{if(!modal.open&&day()!==renderedDay){selections.clear();render()}},30000)

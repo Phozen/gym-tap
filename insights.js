@@ -17,24 +17,46 @@ function sessions(a){
  if(!a.length)return '<p>No sets logged here yet.</p>'
  return unique(a.map(r=>r.n)).map(n=>'<article><div class="line">'+btn(movement(n)+n,call('openLog',n),'name')+btn('Progress',call('trend',n),'link')+'</div>'+a.filter(r=>r.n===n).map((r,i)=>btn('<small>Set '+(i+1)+'</small> '+fmt(r)+'<span class="edit">Edit</span>',"editSet("+records.indexOf(r)+")",'set')).join('')+'</article>').join('')
 }
+let historySplit='',historyMatches=[]
+function splitHistory(split){
+ if(split===historySplit)return
+ leaveScreen()
+ historySplit=split
+ filter=liftFilter=selected=''
+ render()
+ $('historySplit').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+}
+function exportHistory(d=''){
+ const sets=d?historyMatches.filter(e=>e.day===d):historyMatches
+ const label=[d,historySplit,filter,liftFilter].filter(Boolean).join('-').replace(/[^a-zA-Z0-9.-]+/g,'-')
+ downloadTextLog(sets,label||day())
+}
 function historyView(){
  const involved=n=>[ex(n).primary,...ex(n).assist]
- const options=unique(records.flatMap(r=>involved(r.n))).sort()
- const lifts=unique(records.filter(r=>!filter||involved(r.n).includes(filter)).map(r=>r.n)).sort()
+ if(historySplit&&!records.some(r=>r.group===historySplit))historySplit=''
+ const source=historySplit?records.filter(r=>r.group===historySplit):records
+ const options=unique(source.flatMap(r=>involved(r.n))).sort()
+ const lifts=unique(source.filter(r=>!filter||involved(r.n).includes(filter)).map(r=>r.n)).sort()
  if(!lifts.includes(liftFilter))liftFilter=''
  if(filter&&!options.includes(filter)){filter='';liftFilter='';return historyView()}
- const matches=records.filter(r=>liftFilter?r.n===liftFilter:lifts.includes(r.n))
+ const matches=source.filter(r=>liftFilter?r.n===liftFilter:lifts.includes(r.n))
+ historyMatches=matches
  const dates=unique(matches.map(r=>r.d)).sort().reverse()
  if(!dates.includes(selected))selected=dates[0]
  const select=(label,items,key,value)=>'<label>'+label+'<select onchange="leaveScreen();'+key+'=this.selectedIndex?this.value:\'\';selected=\'\';'+(key==='filter'?'liftFilter=\'\';':'')+'render()">'+opt(['All '+label.toLowerCase()+'s',...items],value)+'</select></label>'
- return '<div class="single history">'+heading('History',dates.length+' workout day'+(dates.length===1?'':'s'))+'<div class="inputs">'+select('Muscle',options,'filter',filter)+select('Exercise',lifts,'liftFilter',liftFilter)+'</div>'+
+ const splits=['','Push','Pull'].filter(g=>!g||records.some(r=>r.group===g))
+ const tabs=splits.length>1?'<div id="historySplit" class="switch" role="group" aria-label="Workout type">'+splits.map(g=>'<button class="'+(historySplit===g?'active':'')+'" aria-pressed="'+(historySplit===g)+'" onclick="'+call('splitHistory',g)+'">'+(g||'All')+'</button>').join('')+'</div>':''
+ const filtered=historySplit||filter||liftFilter
+ const exportLink=filtered&&matches.length?btn('Export '+(filter||liftFilter?'filtered':historySplit),'exportHistory()','link','Export '+(filter||liftFilter?'filtered':historySplit)+', '+count(matches.length)+' across matching days'):''
+ const total=dates.length+' workout day'+(dates.length===1?'':'s')
+ return '<div class="single history">'+heading('History',total)+tabs+'<div class="inputs">'+select('Muscle',options,'filter',filter)+select('Exercise',lifts,'liftFilter',liftFilter)+'</div>'+(exportLink?'<div class="line scopeExport"><small>'+count(matches.length)+'</small>'+exportLink+'</div>':'')+
  (dates.map(d=>{
  const a=matches.filter(r=>r.d===d)
  const breakdown=unique(a.flatMap(r=>involved(r.n))).map(m=>{
  const direct=a.filter(r=>ex(r.n).primary===m).length,assist=a.filter(r=>ex(r.n).assist.includes(m)).length
  return '<div class="line">'+btn(m,call('muscleTrend',m),'link')+'<small>'+[direct&&direct+' direct',assist&&assist+' assisting'].filter(Boolean).join(' · ')+'</small></div>'
  }).join('')
- return '<details class="day" name="workouts" ontoggle="if(this.open)selected=this.dataset.date" data-date="'+d+'" '+(d===selected?'open':'')+'><summary>'+(d===day()?'Today · '+stamp(d):date(d))+'<small>'+count(a.length)+'</small></summary><details><summary>Muscle breakdown</summary>'+breakdown+'</details>'+sessions(a)+'</details>'
+ return '<details class="day" name="workouts" ontoggle="if(this.open)selected=this.dataset.date" data-date="'+d+'" '+(d===selected?'open':'')+'><summary>'+(d===day()?'Today · '+stamp(d):date(d))+'<small>'+count(a.length)+'</small></summary><div class="dayActions"><details><summary>Muscle breakdown</summary>'+breakdown+'</details>'+btn('Export day',call('exportHistory',d),'link','Export day, '+date(d)+', '+count(a.length))+'</div>'+sessions(a)+'</details>'
  }).join('')||'<p>No workouts yet.</p>')+'</div>'
 }
 let focusMuscle=C
@@ -121,4 +143,4 @@ function progress(){
  const m=metric==='muscle',choice=catalog.find(x=>x.primary===focusMuscle&&series(x.name).length)?.name||catalog.find(x=>x.primary===focusMuscle)?.name||exercise
  return '<div class="single">'+heading('Progress','')+'<div class="switch">'+btn('Muscle',call('muscleTrend',focusMuscle),m?'active':'')+btn('Exercise',call('trend',m?choice:exercise),m?'':'active')+'</div><select aria-label="Progress for" onchange="'+(m?'muscleTrend':'trend')+'(this.value)">'+opt(m?muscles:catalog.map(x=>x.name),m?focusMuscle:exercise)+'</select>'+(m?overview():liftView())+'</div>'
 }
-function inspect(d){leaveScreen();selected=d;liftFilter=metric==='exercise'?exercise:'';filter=metric==='muscle'?focusMuscle:'';go('History')}
+function inspect(d){leaveScreen();historySplit='';selected=d;liftFilter=metric==='exercise'?exercise:'';filter=metric==='muscle'?focusMuscle:'';go('History')}

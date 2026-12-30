@@ -151,3 +151,11 @@ dialog{scroll-padding-top:74px}
 #back{display:flex;align-items:center;gap:3px;min-height:44px;min-width:72px;color:var(--pink);font-size:16px;font-weight:600}
 #back svg{width:22px;height:22px}
 #back[hidden],.bar .brand[hidden]{display:none}
+
+.history .title{margin-bottom:14px}
+#historySplit{max-width:none}
+.scopeExport{margin-top:-8px}
+.dayActions{position:relative}
+.dayActions summary{padding-right:100px}
+.dayActions>button{position:absolute;top:0;right:0}
+.dayActions>button,.scopeExport button{font-size:15px}

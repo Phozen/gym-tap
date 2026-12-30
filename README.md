@@ -37,7 +37,8 @@ Gym Tap stores workouts in localStorage on the current device. There is no accou
 **Save a backup before clearing site data, removing the app or switching devices.**
 
 - **Backup & restore** → **Save backup** downloads a JSON file. Use **Restore from file** to merge it into another installation. Duplicate entries are skipped.
-- **Export log** downloads a readable text copy for your records. Use the JSON backup for restores.
+- In **History**, expand a date and choose **Export day** to download its visible sets. Select **Push** or **Pull** to limit the days and sets to that workout type. **Export Push** and **Export Pull** include all matching dates. If you narrow the list by muscle or exercise, **Export filtered** includes just those results.
+- **Export log** (labelled **Export full log** in History) downloads a readable text copy for your records. Use the JSON backup for restores.
 
 ## Run locally
 
