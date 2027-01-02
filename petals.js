@@ -13,6 +13,8 @@
    burst.style.left=r.left+r.width/2+'px'
    burst.style.top=r.top+r.height/2+'px'
    document.body.appendChild(burst)
+   button.classList.add('saved')
+   setTimeout(()=>button.classList.remove('saved'),500)
    button.animate([{transform:'scale(.95)'},{transform:'scale(1.045)',offset:.42},{transform:'none'}],{duration:360,easing:'ease-out'})
    for(let i=0;i<44;i++){
      const bit=document.createElement('i')

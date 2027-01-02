@@ -44,6 +44,7 @@ function fresh(name){
  return {name,group:item.group,kg:prev?.kg??(name==='Barbell Bench Press'?20:0),reps:prev?.reps??10,time:prev?.time??(item.group==='Cardio'?10:1),mode:modeFor(name)}
 }
 let draft=fresh(log.at(-1)?.name||catalog[0].name)
+const motionAllowed=matchMedia('(prefers-reduced-motion: no-preference)')
 function wheels(root,data,changed=()=>{}){
  root.innerHTML=''
  const sync=[],setters={}
@@ -56,16 +57,27 @@ function wheels(root,data,changed=()=>{}){
  values.sort((a,b)=>a-b)
  const n=values.length
  const label=title+(k==='reps'?'':' ('+unit+')')
- col.innerHTML='<label class="unit">'+label+icon('down')+'<select aria-label="'+label+'">'+values.map(v=>'<option value="'+v+'">'+v+' '+unit+'</option>').join('')+'</select></label><div class="track"><div class="wheel" aria-hidden="true"></div></div>'
+ col.innerHTML='<label class="unit">'+label+icon('down')+'<select aria-label="'+label+'">'+values.map(v=>'<option value="'+v+'">'+v+' '+unit+'</option>').join('')+'</select></label><div class="track"><div class="wheel" aria-hidden="true"></div><i class="indexMark" aria-hidden="true"></i></div>'
  root.append(col)
  const w=col.querySelector('.wheel'),select=col.querySelector('select')
  w.innerHTML=values.map((v,i)=>'<div data-i="'+i+'">'+v+'</div>').join('')
- let picked=-1
+ let picked=-1,kick
  function update(){
  const i=Math.min(n-1,Math.max(0,Math.round(w.scrollTop/58)))
  if(picked===i)return
  if(picked>=0){
    w.children[picked].className=''
+   // Let native scroll snapping own the value. Only the index mark has inertia.
+   const mark=w.nextElementSibling
+   if(motionAllowed.matches&&mark.animate){
+     const tilt=Math.sign(picked-i)*Math.min(28,12+Math.abs(i-picked)*4)
+     kick?.cancel()
+     kick=mark.animate([
+       {transform:'rotate('+tilt+'deg)'},
+       {transform:'rotate('+(-tilt*.3)+'deg)',offset:.56},
+       {transform:'rotate(0deg)'}
+     ],{duration:235,easing:'ease-out'})
+   }
    if(standalone()&&navigator.vibrate)navigator.vibrate(7)
  }
  w.children[i].className='selected'
@@ -229,6 +241,15 @@ function leaveScreen(){
    history.pushState({gymTap:true,back:true},'')
  }else history.replaceState({gymTap:true,back:true},'')
 }
+// Capture the opener before showModal moves focus, including taps on iOS.
+let sheetOrigin
+document.addEventListener('click',event=>{
+ const trigger=event.target.closest('button')
+ if(!trigger||modal.open||!motionAllowed.matches)return
+ const r=trigger.getBoundingClientRect()
+ sheetOrigin={x:r.left+r.width/2,y:r.top+r.height/2}
+ setTimeout(()=>{sheetOrigin=null},0)
+},true)
 function openSheet(){
  if(!history.state?.sheet){
    history.replaceState({...screenState(),back:!!history.state?.back},'')
@@ -236,6 +257,15 @@ function openSheet(){
  }
  modal.showModal()
  modal.scrollTop=0
+ if(sheetOrigin&&motionAllowed.matches&&modal.animate){
+   const r=modal.getBoundingClientRect()
+   const x=sheetOrigin.x-r.left-r.width/2,y=sheetOrigin.y-r.top-r.height/2
+   modal.animate([
+     {transform:'translate('+x+'px,'+y+'px) scale(.18)',opacity:0},
+     {opacity:1,offset:.42},
+     {transform:'none',opacity:1}
+   ],{duration:270,easing:'cubic-bezier(.2,.85,.25,1)'})
+ }
 }
 let resumeEdit=null
 function dismissSheet(){
@@ -298,8 +328,44 @@ function goTab(i){
  if(window.changePage)window.changePage(update)
  else update()
 }
+// The segmented controls are rebuilt on render. Carry the outgoing position across.
+function segment(){
+ const bar=app.querySelector('.splitTabs,.switch')
+ if(!bar)return
+ const buttons=[...bar.querySelectorAll('button')]
+ const index=buttons.findIndex(b=>b.matches('.active,[aria-pressed=true]'))
+ if(index>=0)return {bar,index,labels:buttons.map(b=>b.textContent).join('|')}
+}
+function stretchSegment(from){
+ const to=segment()
+ if(!to||from.labels!==to.labels||from.index===to.index)return
+ const {bar,index}=to
+ const bounds=i=>{
+   const button=bar.children[i]
+   return [button.offsetLeft,bar.clientWidth-button.offsetLeft-button.offsetWidth]
+ }
+ const [l,r]=bounds(from.index),[left,right]=bounds(index)
+ const inset=(a,b)=>'inset(0 '+b+'px 0 '+a+'px round 30px)'
+ const pill=document.createElement('i')
+ pill.className='movingPill'
+ pill.setAttribute('aria-hidden','true')
+ if(Math.abs(index-from.index)===2){
+   bar.children[1].animate({color:['var(--soft)','#311b29','#311b29','var(--soft)']},{duration:290})
+ }
+ bar.children[from.index].classList.add('departing')
+ bar.append(pill)
+ bar.classList.add('stretching')
+ const animation=pill.animate([
+   {clipPath:inset(l,r)},
+   {clipPath:inset(Math.min(l,left),Math.min(r,right)),offset:.45},
+   {clipPath:inset(left,right)}
+ ],{duration:290,easing:'ease-in-out',fill:'both'})
+ animation.onfinish=animation.oncancel=()=>{bar.classList.remove('stretching');bar.children[from.index].classList.remove('departing');pill.remove()}
+}
 function render(effect=''){
+ const from=motionAllowed.matches&&app.animate&&segment()
  renderContent(effect)
+ if(from)stretchSegment(from)
  if(!history.state?.sheet)history.replaceState({...screenState(),back:!!history.state?.back},'')
 }
 function renderContent(effect=''){

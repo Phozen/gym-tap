@@ -103,7 +103,6 @@ dialog{scroll-padding-top:74px}
 .col .track{margin-top:0}
 .unit:focus-within,:is(button,summary,select):focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:8px}
 #compare:not(:empty){text-align:center;margin:0 0 14px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
-#save[aria-disabled=true]{opacity:.75}
 #today h2{font-size:21px}
 #today .text,.actions button,.single summary,.single .switch button{min-height:44px}
 #today .logged{display:flex;width:100%;min-height:48px;align-items:center;gap:16px;font-size:17px;font-variant-numeric:tabular-nums}
@@ -159,3 +158,19 @@ dialog{scroll-padding-top:74px}
 .dayActions summary{padding-right:100px}
 .dayActions>button{position:absolute;top:0;right:0}
 .dayActions>button,.scopeExport button{font-size:15px}
+
+/* Keep the labels stationary while the pink selection stretches between them. */
+.switch{position:relative;isolation:isolate}
+.stretching .movingPill{position:absolute;inset:4px 0;background:var(--pink);z-index:-1;pointer-events:none}
+.splitTabs.stretching .movingPill{inset-block:3px}
+.splitTabs.stretching:before{display:none}
+.switch.stretching .active{background:transparent}
+.stretching .departing{animation:inkIn 290ms both}
+.stretching button:is(.active,[aria-pressed=true]){animation:inkOut 290ms both}
+@keyframes inkIn{0%,48%{color:#311b29}85%,100%{color:var(--soft)}}
+@keyframes inkOut{0%,10%{color:var(--soft)}40%,100%{color:#311b29}}
+.indexMark{position:absolute;left:6px;top:calc(50% - 4px);height:8px;width:6px;clip-path:polygon(0 0,100% 50%,0 100%);transform-origin:left center;background:#ffbdd6a8;pointer-events:none}
+#save{position:relative;overflow:hidden}
+#save[aria-disabled=true]{opacity:1}
+#save.saved:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fff8,transparent 62%);animation:saveShine .46s ease-out both;pointer-events:none}
+@keyframes saveShine{from{transform:translateX(-80%)}to{transform:translateX(80%)}}

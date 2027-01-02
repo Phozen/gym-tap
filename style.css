@@ -26,7 +26,7 @@ dialog{color:var(--ink);background:linear-gradient(150deg,#342531,#211923 62%);b
 @keyframes lift{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
 @keyframes breathe{to{transform:translate3d(4%,-5%,0) scale(1.09)}}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.enter #categories,.enter .hist .session,.enter .stats,.enter .art,.enter .word,.enter .chev,.enter .previous,.enter .logger,.enter #today,.swap .word,.swap .art,.swap .previous,dialog[open]{animation:lift .48s cubic-bezier(.2,.65,.28,1) backwards}
+.enter #categories,.enter .hist .session,.enter .stats,.enter .art,.enter .word,.enter .chev,.enter .previous,.enter .logger,.enter #today,.swap .word,.swap .art,.swap .previous{animation:lift .48s cubic-bezier(.2,.65,.28,1) backwards}
 .enter .art{animation-delay:60ms}.enter .word{animation-delay:calc(100ms + var(--i)*60ms)}.enter .chev,.enter .previous{animation-delay:270ms}.enter .logger{animation-delay:320ms}.enter #today{animation-delay:400ms}.swap .word{animation-duration:.26s;animation-delay:calc(var(--i)*30ms)}.swap .art,.swap .previous{animation-duration:.25s}.plot path[stroke="#fbb5d2"]{stroke-dasharray:1;animation:draw .7s ease-out backwards}
 @media(max-width:900px){:root{--side:4vw}.stage{gap:4vw;grid-template-columns:1fr 1fr}.hero h1{font-size:5.7vw}.stats{gap:5vw}.brand{font-size:21px}.bar nav{gap:18px}.bar nav button{gap:5px;font-size:14px}#date{font-size:14px}.wheel .selected{font-size:42px}}
 @media(max-width:740px){
